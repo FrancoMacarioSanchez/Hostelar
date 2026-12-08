@@ -3,6 +3,14 @@ from datetime import timedelta
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+for _env_file in (BASE_DIR / ".env", BASE_DIR.parent / ".env"):
+    if _env_file.is_file():
+        for _line in _env_file.read_text(encoding="utf-8").splitlines():
+            _line = _line.strip()
+            if _line and not _line.startswith("#") and "=" in _line:
+                _k, _v = _line.split("=", 1)
+                os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+        break
 env = os.environ.get
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-insecure-cambiar-en-produccion")
