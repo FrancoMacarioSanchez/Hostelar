@@ -32,12 +32,14 @@ class Hotel(TenantMixin):
     website = models.URLField(blank=True)
     currency = models.CharField(max_length=3, default="ARS")
     stars = models.PositiveSmallIntegerField(default=0)
+    gallery = models.JSONField(default=list, blank=True)
+    checkin_message = models.CharField(max_length=300, blank=True, help_text="Mensaje de bienvenida en la ficha QR")
 
     # Personalización de marca
     primary_color = models.CharField(max_length=7, default="#6366f1")
     accent_color = models.CharField(max_length=7, default="#f59e0b")
-    logo_url = models.URLField(blank=True)
-    cover_url = models.URLField(blank=True)
+    logo_url = models.CharField(max_length=300, blank=True)
+    cover_url = models.CharField(max_length=300, blank=True)
     font = models.CharField(max_length=10, choices=FONTS, default="inter")
     radius = models.CharField(max_length=6, choices=RADII, default="round")
     default_theme = models.CharField(max_length=6, choices=THEMES, default="system")
@@ -48,7 +50,7 @@ class Hotel(TenantMixin):
 
     BRAND_FIELDS = ["primary_color", "accent_color", "logo_url", "cover_url", "font", "radius", "default_theme"]
     PROFILE_FIELDS = ["name", "kind", "tagline", "description", "city", "country", "address", "phone",
-                      "contact_email", "website", "currency", "stars", "is_published"]
+                      "contact_email", "website", "currency", "stars", "gallery", "checkin_message", "is_published"]
 
 
 class Domain(DomainMixin):

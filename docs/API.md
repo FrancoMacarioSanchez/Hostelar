@@ -21,3 +21,13 @@ Los módulos desactivados por el hotel (`modules`) se omiten de la respuesta.
 ## Panel (JWT `Authorization: Bearer`, solo staff del hotel)
 `/api/h/<slug>/api/` + `amenities`, `rooms`, `beds`, `services`, `memberships`, `members`, `bookings` (CRUD), `bookings/availability/`, `api-keys`, además de `dashboard/` y `settings/` (GET/PATCH: perfil, marca, módulos).
 Las reservas validan superposición (por habitación privada o por cama) y calculan el total con descuento de membresía.
+
+## Huéspedes, ficha QR, métricas y fotos (panel, JWT)
+- `guests/` CRUD (`?q=` busca por nombre, documento o email) y `guests/<id>/stays/`. Datos: identidad, contacto, motivo de viaje, emergencia, patente, dieta, consentimiento, VIP y notas internas.
+- `checkins/` (POST crea la ficha con token de 3 días, opcionalmente ligada a una `booking`), `checkins/<id>/approve/` (crea o actualiza el huésped por documento y lo liga a la reserva) y `reject/`.
+- `metrics/?from=&to=`: ocupación, ingresos, ADR, RevPAR, estadía media, anticipación, cancelaciones, % con membresía, huéspedes nuevos y recurrentes, series diarias, ingresos por habitación, canal y nacionalidades.
+- `uploads/` (multipart `file`, jpg/png/webp/gif, máx 5 MB, se valida el contenido): devuelve `{url}` bajo `/media/<esquema>/`.
+
+## Ficha QR pública (sin clave, con token)
+- `GET /api/directory/<slug>/checkin/<token>/` datos mínimos de la reserva y marca del hotel.
+- `POST` mismo path con los campos del huésped + `accepted_terms: true` (+ `companions`). Solo se aceptan campos permitidos (nunca `is_vip` ni `notes`); queda "Para revisar" hasta que el staff apruebe.

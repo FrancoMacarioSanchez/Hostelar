@@ -1,4 +1,7 @@
+from django.conf import settings
 from django.contrib import admin
+from django.urls import re_path
+from django.views.static import serve
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
@@ -15,4 +18,6 @@ urlpatterns = [
     path("api/directory/", views.directory),
     path("api/directory/<slug:slug>/", views.directory_detail),
     path("api/directory/<slug:slug>/availability/", views.directory_availability),
+    path("api/directory/<slug:slug>/checkin/<str:token>/", views.checkin_public),
+    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
 ]

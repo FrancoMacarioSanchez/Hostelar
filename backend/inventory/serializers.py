@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Amenity, ApiKey, Bed, Booking, Member, MembershipPlan, Room, Service
+from .models import Amenity, ApiKey, Bed, Booking, CheckinRequest, Guest, Member, MembershipPlan, Room, Service
 
 
 class AmenitySerializer(serializers.ModelSerializer):
@@ -22,7 +22,7 @@ class RoomSerializer(serializers.ModelSerializer):
     class Meta:
         model = Room
         fields = ["id", "name", "code", "kind", "bathroom", "floor", "capacity", "price", "description", "photo_url",
-                  "is_active", "beds", "amenity_ids"]
+                  "photos", "is_active", "beds", "amenity_ids"]
 
 
 class ServiceSerializer(serializers.ModelSerializer):
@@ -49,6 +49,7 @@ class BookingSerializer(serializers.ModelSerializer):
     room_name = serializers.CharField(source="room.name", read_only=True)
     bed_label = serializers.CharField(source="bed.label", read_only=True, default=None)
     total = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
+    guest_name = serializers.CharField(max_length=120, required=False, allow_blank=True)
 
     class Meta:
         model = Booking
@@ -58,6 +59,8 @@ class BookingSerializer(serializers.ModelSerializer):
         inst = self.instance
         g = lambda k: attrs.get(k, getattr(inst, k, None) if inst else (Booking._meta.get_field(k).default if k == "status" else None))
         ci, co, room, bed = g("check_in"), g("check_out"), g("room"), g("bed")
+        if not (g("guest_name") or g("guest")):
+            raise serializers.ValidationError("Indicá el nombre del huésped o elegí uno guardado.")
         if co <= ci:
             raise serializers.ValidationError("El check-out debe ser posterior al check-in.")
         if room.kind == Room.DORM and not bed:
@@ -74,8 +77,12 @@ class BookingSerializer(serializers.ModelSerializer):
         return attrs
 
     def _save(self, instance):
+        if instance.guest_id and not instance.guest_name:
+            instance.guest_name = instance.guest.full_name
+            instance.guest_email = instance.guest_email or instance.guest.email
+            instance.guest_phone = instance.guest_phone or instance.guest.phone
         instance.total = instance.compute_total()
-        instance.save(update_fields=["total"])
+        instance.save()
         return instance
 
     def create(self, vd):
@@ -90,3 +97,24 @@ class ApiKeySerializer(serializers.ModelSerializer):
         model = ApiKey
         fields = ["id", "name", "prefix", "is_active", "created_at", "last_used_at"]
         read_only_fields = ["prefix", "created_at", "last_used_at"]
+
+
+class GuestSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(read_only=True)
+    stays = serializers.IntegerField(source="bookings.count", read_only=True)
+
+    class Meta:
+        model = Guest
+        fields = "__all__"
+
+
+class CheckinRequestSerializer(serializers.ModelSerializer):
+    booking_label = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CheckinRequest
+        fields = ["id", "token", "booking", "booking_label", "guest", "status", "data", "label", "expires_at", "submitted_at", "created_at"]
+        read_only_fields = ["token", "guest", "status", "data", "submitted_at", "expires_at"]
+
+    def get_booking_label(self, o):
+        return f"{o.booking.guest_name} · {o.booking.room.name} · {o.booking.check_in}" if o.booking_id else None

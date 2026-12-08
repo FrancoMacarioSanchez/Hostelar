@@ -11,8 +11,9 @@ export function setSession(s) {
 }
 
 async function raw(path, opts = {}) {
-  const headers = { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...opts.headers }
-  return fetch(BASE + path, { ...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
+  const form = opts.body instanceof FormData
+  const headers = { ...(form ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...opts.headers }
+  return fetch(BASE + path, { ...opts, headers, body: opts.body ? (form ? opts.body : JSON.stringify(opts.body)) : undefined })
 }
 
 export async function api(path, opts = {}) {
@@ -37,3 +38,9 @@ export const crud = (res) => ({
   remove: (id) => hotelApi(`/api/${res}/${id}/`, { method: 'DELETE' }),
 })
 export const money = (v, cur = 'ARS') => new Intl.NumberFormat('es-AR', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(Number(v || 0))
+
+export async function uploadImage(file) {
+  const fd = new FormData(); fd.append('file', file)
+  const r = await hotelApi('/uploads/', { method: 'POST', body: fd })
+  return r.url
+}

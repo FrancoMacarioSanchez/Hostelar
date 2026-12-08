@@ -33,6 +33,7 @@ export default function HotelPublic() {
         </motion.div>
       </div>
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-12">
+        {!!h.gallery?.length && <div className="flex gap-3 overflow-x-auto snap-x pb-2 -mx-4 px-4">{h.gallery.map((u) => <img key={u} src={u} alt="" loading="lazy" className="h-48 md:h-60 rounded-app object-cover snap-start shrink-0" />)}</div>}
         {h.description && <p className="text-muted max-w-3xl">{h.description}</p>}
         <form onSubmit={search} className="card p-4 grid sm:grid-cols-4 gap-3 items-end -mt-8 relative z-10 shadow-xl">
           {[['Llegada', 'check_in', 'date'], ['Salida', 'check_out', 'date'], ['Huéspedes', 'guests', 'number']].map(([l, k, t]) => (
@@ -53,7 +54,7 @@ export default function HotelPublic() {
         {!!h.rooms?.length && <section><h2 className="text-xl font-bold mb-3">Habitaciones</h2>
           <div className="grid md:grid-cols-3 gap-4">{h.rooms.map((r) => (
             <motion.div key={r.id} whileHover={{ y: -4 }} className="card overflow-hidden">
-              {r.photo_url ? <img src={r.photo_url} className="h-32 w-full object-cover" alt="" /> : <div className="h-32 bg-gradient-to-br from-brand/30 to-accent/30 grid place-items-center text-brand"><Bed size={36} /></div>}
+              {(r.photos?.[0] || r.photo_url) ? <img src={r.photos?.[0] || r.photo_url} className="h-32 w-full object-cover" alt="" /> : <div className="h-32 bg-gradient-to-br from-brand/30 to-accent/30 grid place-items-center text-brand"><Bed size={36} /></div>}
               <div className="p-4"><h3 className="font-bold">{r.name}</h3><p className="text-xs text-muted flex gap-3 mt-1"><span className="flex items-center gap-1"><Users size={12} />{r.capacity}</span><span>{r.kind === 'dorm' ? `${r.beds.length} camas` : 'Privada'}</span></p>
                 <div className="flex flex-wrap gap-1.5 mt-3">{r.amenities.map((a) => <span key={a.name} className="badge"><Icon name={a.icon} size={12} />{a.name}</span>)}</div>
                 <p className="mt-3 font-bold">{money(r.price, h.currency)}<span className="text-xs text-muted font-normal"> / {r.kind === 'dorm' ? 'cama' : 'noche'}</span></p></div>

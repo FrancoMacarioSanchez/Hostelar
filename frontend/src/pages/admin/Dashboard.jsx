@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
-import { ArrowDownToLine, ArrowUpFromLine, BedDouble, Wallet } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, BedDouble, QrCode, Wallet } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Empty, Page, Spinner } from '../../components/ui'
 import { hotelApi, money } from '../../lib/api'
@@ -25,6 +26,7 @@ export default function Dashboard() {
         <Stat i={2} icon={ArrowUpFromLine} label="Salidas hoy" value={d.departures_today} />
         <Stat i={3} icon={Wallet} label="Ingresos del mes" value={money(d.revenue_month, hotel.currency)} />
       </div>
+      {d.pending_checkins > 0 && <Link to="/app/recepcion" className="card p-4 mb-4 flex items-center gap-3 border-brand hover:bg-brand/5 transition"><QrCode className="text-brand" /><span className="font-semibold">{d.pending_checkins} ficha{d.pending_checkins > 1 ? 's' : ''} de huéspedes para revisar</span><span className="ml-auto text-brand text-sm font-semibold">Revisar →</span></Link>}
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="card p-5 lg:col-span-2"><h2 className="font-bold mb-1">Próximos 14 días</h2><p className="text-xs text-muted mb-4">{d.units} unidades (habitaciones privadas + camas)</p>
           <div className="flex items-end gap-1.5 h-40">{d.forecast.map((f, i) => (
@@ -35,6 +37,9 @@ export default function Dashboard() {
           {!d.upcoming.length ? <p className="text-sm text-muted">Sin reservas próximas.</p> : <ul className="space-y-3">{d.upcoming.map((u) => (
             <li key={u.id} className="flex justify-between text-sm"><span><b>{u.guest_name}</b><br /><span className="text-muted text-xs">{u.room__name}</span></span><span className="text-xs text-muted text-right">{u.check_in}<br />→ {u.check_out}</span></li>))}</ul>}</div>
       </div>
+      <div className="grid md:grid-cols-2 gap-4 mt-4">
+        <div className="card p-5"><h2 className="font-bold mb-3">Alojados ahora</h2>{!d.in_house.length ? <p className="text-sm text-muted">Nadie con check-in activo.</p> : <ul className="space-y-2 text-sm">{d.in_house.map((u) => <li key={u.id} className="flex justify-between"><span><b>{u.guest_name}</b> <span className="text-muted">· {u.room__name}</span></span><span className="text-muted">hasta {u.check_out}</span></li>)}</ul>}</div>
+        <div className="card p-5"><h2 className="font-bold mb-3">Accesos rápidos</h2><div className="grid grid-cols-2 gap-2"><Link to="/app/reservas" className="btn-ghost">Nueva reserva</Link><Link to="/app/recepcion" className="btn-ghost">QR de recepción</Link><Link to="/app/metricas" className="btn-ghost">Ver métricas</Link><Link to="/app/marca" className="btn-ghost">Portada y fotos</Link></div><p className="text-xs text-muted mt-3">{d.guests_total} huéspedes registrados</p></div></div>
       {!d.rooms && <div className="mt-6"><Empty text="Empezá cargando tus habitaciones en la sección Habitaciones." /></div>}
     </Page>
   )

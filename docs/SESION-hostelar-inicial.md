@@ -15,3 +15,11 @@ Sistema completo desde cero en rama `Claude`: backend Django + django-tenants + 
 - Pagos online de reservas, calendario visual tipo Gantt, subida de imágenes (hoy URLs), emails, i18n.
 - Rate limit por API key, OpenAPI/Swagger, resolución por subdominio/dominio propio en el frontend.
 - Íconos PNG para la PWA (hoy SVG).
+
+## Ronda 2 (2026-12-08)
+- Fotos: subida de logo, portada y galería del hotel y de cada habitación (`/api/h/<slug>/uploads/`, archivos en `MEDIA_ROOT/<esquema>/`; en producción montar volumen y servir `/media/`).
+- Métricas/KPIs: página Métricas (ocupación, ADR, RevPAR, ingresos, estadía, anticipación, cancelaciones, nacionalidades…).
+- Huéspedes: modelo `Guest` con ficha ampliada; reservas ligadas a huésped y acompañantes.
+- Ficha por QR: `CheckinRequest` con token; el huésped completa en el celular, el staff aprueba y se crea/actualiza el huésped.
+- Decisión: la ficha pública nunca puede setear VIP ni notas, y requiere aceptar el tratamiento de datos. Pendiente revisar con legal el texto (Ley 25.326).
+- Falta: foto del documento en la ficha, firma digital, impresión de registro de huéspedes, envío del enlace por WhatsApp/email.

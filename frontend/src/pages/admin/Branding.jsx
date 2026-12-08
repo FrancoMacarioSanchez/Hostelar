@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { GalleryUpload, ImageUpload } from '../../components/ImageUpload'
 import { Field, Page, Toggle, useToast } from '../../components/ui'
 import { hotelApi } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
@@ -35,8 +36,9 @@ export default function Branding() {
             <Field label="Tipografía"><select className="input" value={f.font} onChange={(e) => brand('font', e.target.value)}>{FONTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
             <Field label="Bordes"><select className="input" value={f.radius} onChange={(e) => brand('radius', e.target.value)}>{RADII.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
             <Field label="Tema por defecto"><select className="input" value={f.default_theme} onChange={set('default_theme')}><option value="system">Del dispositivo</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></Field>
-            <Field label="Logo (URL)"><input className="input" value={f.logo_url} onChange={set('logo_url')} /></Field></div>
-          <Field label="Imagen de portada (URL)"><input className="input" value={f.cover_url} onChange={set('cover_url')} /></Field>
+            <Field label="Logo"><ImageUpload value={f.logo_url} onChange={(u) => setF({ ...f, logo_url: u })} label="Subir logo" aspect="aspect-square" /></Field></div>
+          <Field label="Imagen de portada"><ImageUpload value={f.cover_url} onChange={(u) => setF({ ...f, cover_url: u })} label="Subir portada (recomendado 1600×600)" aspect="aspect-[8/3]" /></Field>
+          <Field label="Galería de fotos del establecimiento"><GalleryUpload value={f.gallery || []} onChange={(g) => setF({ ...f, gallery: g })} /></Field>
           <div className="pt-2"><h3 className="label">Módulos activos</h3><div className="space-y-2">{MODULES.map(([k, l]) => <Toggle key={k} label={l} checked={f.modules[k] !== false} onChange={(v) => setF({ ...f, modules: { ...f.modules, [k]: v } })} />)}</div></div>
         </div>
         <div className="card p-5 space-y-3">
@@ -48,6 +50,7 @@ export default function Branding() {
             <Field label="Ciudad"><input className="input" value={f.city} onChange={set('city')} /></Field><Field label="País"><input className="input" value={f.country} onChange={set('country')} /></Field>
             <Field label="Dirección"><input className="input" value={f.address} onChange={set('address')} /></Field><Field label="Teléfono"><input className="input" value={f.phone} onChange={set('phone')} /></Field>
             <Field label="Email de contacto"><input type="email" className="input" value={f.contact_email} onChange={set('contact_email')} /></Field><Field label="Moneda"><select className="input" value={f.currency} onChange={set('currency')}><option>ARS</option><option>USD</option><option>EUR</option><option>BRL</option><option>CLP</option><option>UYU</option></select></Field></div>
+          <Field label="Mensaje de bienvenida en la ficha QR"><input className="input" value={f.checkin_message || ''} onChange={set('checkin_message')} placeholder="Ej: ¡Bienvenido! Completá tus datos para agilizar el check-in." /></Field>
           <Toggle checked={f.is_published} onChange={(v) => setF({ ...f, is_published: v })} label="Publicado en el directorio" />
           <button className="btn-primary w-full">Guardar cambios</button>
         </div>

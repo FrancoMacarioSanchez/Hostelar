@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { BedDouble, CalendarDays, Code2, Crown, ExternalLink, LayoutDashboard, LogOut, Palette, Sparkles } from 'lucide-react'
+import { BarChart3, BedDouble, CalendarDays, Code2, Crown, ExternalLink, LayoutDashboard, LogOut, Palette, QrCode, Sparkles, Users } from 'lucide-react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { ThemeToggle } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
@@ -8,11 +8,14 @@ import Branding from './Branding'
 import Bookings from './Bookings'
 import Catalog from './Catalog'
 import Dashboard from './Dashboard'
+import Guests from './Guests'
+import Metrics from './Metrics'
+import Reception from './Reception'
 import Memberships from './Memberships'
 import Rooms from './Rooms'
 
 const NAV = [
-  ['', 'Panel', LayoutDashboard, null], ['reservas', 'Reservas', CalendarDays, 'bookings'], ['habitaciones', 'Habitaciones', BedDouble, 'rooms'],
+  ['', 'Panel', LayoutDashboard, null], ['reservas', 'Reservas', CalendarDays, 'bookings'], ['recepcion', 'Recepción', QrCode, 'bookings'], ['huespedes', 'Huéspedes', Users, 'bookings'], ['metricas', 'Métricas', BarChart3, 'bookings'], ['habitaciones', 'Habitaciones', BedDouble, 'rooms'],
   ['catalogo', 'Beneficios', Sparkles, 'services'], ['membresias', 'Membresías', Crown, 'memberships'], ['api', 'API', Code2, 'api'], ['marca', 'Mi marca', Palette, null],
 ]
 
@@ -44,16 +47,15 @@ export default function AdminLayout() {
       <main className="flex-1 min-w-0 p-4 md:p-8 pb-28 md:pb-8 max-w-6xl">
         <AnimatePresence mode="wait">
           <Routes location={loc} key={loc.pathname}>
-            <Route index element={<Dashboard />} /><Route path="reservas" element={<Bookings />} /><Route path="habitaciones" element={<Rooms />} />
+            <Route index element={<Dashboard />} /><Route path="reservas" element={<Bookings />} /><Route path="recepcion" element={<Reception />} /><Route path="huespedes" element={<Guests />} /><Route path="metricas" element={<Metrics />} /><Route path="habitaciones" element={<Rooms />} />
             <Route path="catalogo" element={<Catalog />} /><Route path="membresias" element={<Memberships />} /><Route path="api" element={<ApiPage />} />
             <Route path="marca" element={<Branding />} />
           </Routes>
         </AnimatePresence>
       </main>
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 glass flex justify-around px-1 pb-[env(safe-area-inset-bottom)]">
-        {items.slice(0, 5).map(([to, label, I]) => (
-          <NavLink key={to} to={`/app/${to}`} end={to === ''} className={({ isActive }) => `flex flex-col items-center py-2 text-[10px] font-semibold gap-0.5 ${isActive ? 'text-brand' : 'text-muted'}`}><I size={20} />{label}</NavLink>))}
-        <NavLink to="/app/marca" className={({ isActive }) => `flex flex-col items-center py-2 text-[10px] font-semibold gap-0.5 ${isActive ? 'text-brand' : 'text-muted'}`}><Palette size={20} />Marca</NavLink>
+        <div className="flex overflow-x-auto w-full">{items.map(([to, label, I]) => (
+          <NavLink key={to} to={`/app/${to}`} end={to === ''} className={({ isActive }) => `flex flex-col items-center py-2 px-3 min-w-[68px] text-[10px] font-semibold gap-0.5 ${isActive ? 'text-brand' : 'text-muted'}`}><I size={20} />{label}</NavLink>))}</div>
       </nav>
     </div>
   )

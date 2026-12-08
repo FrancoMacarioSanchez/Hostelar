@@ -1,12 +1,13 @@
 import { Plus, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
+import { GalleryUpload } from '../../components/ImageUpload'
 import { Empty, Field, Icon, Modal, Page, Spinner, Toggle } from '../../components/ui'
 import { crud, money } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { useResource } from '../../lib/hooks'
 
 const BED_TYPES = [['single', 'Individual'], ['bunk_bottom', 'Cucheta inferior'], ['bunk_top', 'Cucheta superior'], ['double', 'Doble'], ['queen', 'Queen'], ['king', 'King']]
-const blank = { name: '', kind: 'private', bathroom: 'private', floor: 0, capacity: 2, price: 0, description: '', photo_url: '', is_active: true, amenity_ids: [] }
+const blank = { name: '', kind: 'private', bathroom: 'private', floor: 0, capacity: 2, price: 0, description: '', photo_url: '', photos: [], is_active: true, amenity_ids: [] }
 
 export default function Rooms() {
   const rooms = useResource('rooms'), amenities = useResource('amenities')
@@ -23,6 +24,7 @@ export default function Rooms() {
       {!rooms.items.length ? <Empty text="Todavía no cargaste habitaciones." /> : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{rooms.items.map((r) => (
           <button key={r.id} onClick={() => setEdit(r)} className={`card p-4 text-left hover:-translate-y-1 hover:shadow-lg transition ${!r.is_active && 'opacity-50'}`}>
+            {r.photos?.[0] && <img src={r.photos[0]} alt="" className="h-28 w-full object-cover rounded-app mb-3" />}
             <div className="flex justify-between"><h3 className="font-bold">{r.name}</h3><span className="badge">{r.kind === 'dorm' ? 'Compartida' : 'Privada'}</span></div>
             <p className="text-xs text-muted mt-1 flex gap-3"><span className="flex items-center gap-1"><Users size={12} />{r.capacity}</span><span>Piso {r.floor}</span>{r.kind === 'dorm' && <span>{r.beds.length} camas</span>}</p>
             <p className="font-bold mt-3">{money(r.price, hotel.currency)} <span className="text-xs text-muted font-normal">/ {r.kind === 'dorm' ? 'cama' : 'noche'}</span></p>
@@ -37,8 +39,8 @@ export default function Rooms() {
             <Field label={edit.kind === 'dorm' ? 'Precio por cama' : 'Precio por noche'}><input type="number" min="0" className="input" value={edit.price} onChange={(e) => set('price', e.target.value)} /></Field>
             <Field label="Capacidad"><input type="number" min="1" className="input" value={edit.capacity} onChange={(e) => set('capacity', +e.target.value)} /></Field>
             <Field label="Piso"><input type="number" className="input" value={edit.floor} onChange={(e) => set('floor', +e.target.value)} /></Field>
-            <Field label="Foto (URL)"><input className="input" value={edit.photo_url} onChange={(e) => set('photo_url', e.target.value)} /></Field>
           </div>
+          <Field label="Fotos de la habitación"><GalleryUpload value={edit.photos || []} onChange={(p) => setEdit({ ...edit, photos: p, photo_url: p[0] || '' })} max={8} /></Field>
           <Field label="Descripción"><textarea className="input" rows={2} value={edit.description} onChange={(e) => set('description', e.target.value)} /></Field>
           <div><span className="label">Beneficios de la habitación</span><div className="flex flex-wrap gap-2">{amenities.items?.map((a) => {
             const on = edit.amenity_ids.includes(a.id)

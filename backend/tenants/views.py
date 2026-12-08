@@ -12,6 +12,7 @@ from accounts.models import User
 from inventory import services
 from inventory.auth import IsHotelStaff
 from inventory.views import parse_range
+from django.utils import timezone
 
 from .models import Domain, Hotel
 
@@ -133,8 +134,46 @@ def settings_view(request):
                 if f in ("primary_color", "accent_color") and not HEX.match(str(d[f])):
                     return Response({"detail": f"{f}: color hex inválido."}, status=400)
                 setattr(h, f, d[f])
+        if "gallery" in d:
+            g = d["gallery"]
+            h.gallery = [str(u)[:300] for u in g[:12]] if isinstance(g, list) else []
         if isinstance(d.get("modules"), dict):
             h.modules = {**h.modules, **{k: bool(v) for k, v in d["modules"].items()}}
         h.full_clean(exclude=["schema_name", "slug"])
         h.save()
     return Response({**hotel_public(h), "is_published": h.is_published})
+
+
+def _ci_summary(ci, h):
+    b = ci.booking
+    return {"status": ci.status, "hotel": {"name": h.name, "slug": h.slug, "brand": brand_dict(h), "message": h.checkin_message},
+            "booking": ({"guest_name": b.guest_name, "room": b.room.name, "check_in": b.check_in, "check_out": b.check_out} if b else None),
+            "data": ci.data if ci.status == "pending" else {}}
+
+
+@api_view(["GET", "POST"])
+@permission_classes([AllowAny])
+@authentication_classes([])
+def checkin_public(request, slug, token):
+    """Ficha de recepción por QR: el huésped la completa; el staff la revisa y aprueba."""
+    h = _get(slug)
+    if not h:
+        return Response({"detail": "No encontrado."}, status=404)
+    with schema_context(h.schema_name):
+        from inventory.models import CheckinRequest
+        ci = CheckinRequest.objects.select_related("booking", "booking__room").filter(token=token).first()
+        if not ci or ci.expires_at < timezone.now():
+            return Response({"detail": "Este código venció o no existe. Pedí uno nuevo en recepción."}, status=404)
+        if request.method == "GET":
+            return Response(_ci_summary(ci, h))
+        if ci.status != "pending":
+            return Response({"detail": "Esta ficha ya fue enviada."}, status=409)
+        if not request.data.get("accepted_terms"):
+            return Response({"detail": "Tenés que aceptar el tratamiento de datos."}, status=400)
+        try:
+            ci.data = services.clean_checkin_data(request.data)
+        except ValueError as e:
+            return Response({"detail": str(e)}, status=400)
+        ci.status, ci.submitted_at = "submitted", timezone.now()
+        ci.save()
+        return Response({"status": "submitted"})
