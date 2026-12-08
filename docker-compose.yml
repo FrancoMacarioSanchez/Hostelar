@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_DB: hostelar, POSTGRES_USER: hostelar, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-hostelar}" }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+  api:
+    build: ./backend
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-hostelar}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:?definir en .env}"
+      DJANGO_DEBUG: "0"
+    depends_on: [db]
+    command: sh -c "python manage.py migrate_schemas --shared && python manage.py collectstatic --noinput && gunicorn hostelar.wsgi -b 0.0.0.0:8000"
+    ports: ["8000:8000"]
+  web:
+    build: ./frontend
+    depends_on: [api]
+    ports: ["8080:80"]
+volumes: { pgdata: {} }

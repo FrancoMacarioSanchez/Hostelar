@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: 99 102 241; --accent: 245 158 11; --radius: 16px; --font: 'Inter';
+  --bg: 246 247 251; --surface: 255 255 255; --ink: 15 23 42; --muted: 100 116 139; --line: 226 232 240;
+}
+.dark {
+  --bg: 11 11 20; --surface: 20 20 33; --ink: 241 245 249; --muted: 148 163 184; --line: 40 40 60;
+}
+html { scroll-behavior: smooth; }
+body { @apply bg-bg text-ink font-sans antialiased transition-colors duration-300; margin: 0; }
+@layer components {
+  .card { @apply bg-surface border border-line rounded-app shadow-sm; }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-app transition active:scale-95 disabled:opacity-50 cursor-pointer; }
+  .btn-primary { @apply btn bg-brand text-white hover:brightness-110 shadow-lg shadow-brand/25; }
+  .btn-ghost { @apply btn border border-line text-ink hover:bg-brand/10; }
+  .btn-danger { @apply btn text-red-500 border border-red-500/30 hover:bg-red-500/10; }
+  .input { @apply w-full bg-bg border border-line rounded-app px-3 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/30; }
+  .label { @apply block text-xs font-semibold text-muted mb-1 uppercase tracking-wide; }
+  .badge { @apply inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand/10 text-brand; }
+  .gradient-text { @apply bg-clip-text text-transparent bg-gradient-to-r from-brand via-accent to-brand bg-[length:200%_auto] animate-shimmer; }
+}
+.glass { background: rgb(var(--surface) / .65); backdrop-filter: blur(16px); border: 1px solid rgb(var(--line) / .7); }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

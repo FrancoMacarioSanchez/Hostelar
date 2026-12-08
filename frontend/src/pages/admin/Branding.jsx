@@ -1,0 +1,57 @@
+import { useEffect, useState } from 'react'
+import { Field, Page, Toggle, useToast } from '../../components/ui'
+import { hotelApi } from '../../lib/api'
+import { useAuth } from '../../lib/auth'
+import { applyBrand } from '../../lib/theme'
+
+const FONTS = [['inter', 'Inter'], ['poppins', 'Poppins'], ['playfair', 'Playfair Display'], ['space', 'Space Grotesk'], ['nunito', 'Nunito']]
+const RADII = [['sharp', 'Recto'], ['soft', 'Suave'], ['round', 'Redondeado'], ['pill', 'Píldora']]
+const MODULES = [['rooms', 'Habitaciones y camas'], ['services', 'Servicios'], ['memberships', 'Membresías'], ['bookings', 'Reservas'], ['api', 'API pública']]
+const PRESETS = [['#6366f1', '#f59e0b'], ['#10b981', '#f43f5e'], ['#0ea5e9', '#f97316'], ['#ec4899', '#8b5cf6'], ['#b45309', '#14532d']]
+
+export default function Branding() {
+  const { hotel, setHotel } = useAuth(), toast = useToast()
+  const [f, setF] = useState({ ...hotel, ...hotel.brand })
+  const brand = (k, v) => { const n = { ...f, [k]: v }; setF(n); applyBrand(n) }
+  const preset = (a, b) => { const n = { ...f, primary_color: a, accent_color: b }; setF(n); applyBrand(n) }
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  useEffect(() => () => applyBrand(hotel.brand), [hotel])
+  const save = async (e) => {
+    e.preventDefault()
+    try {
+      const body = Object.fromEntries(Object.keys({ ...f }).filter((k) => !['brand', 'slug'].includes(k)).map((k) => [k, f[k]]))
+      const h = await hotelApi('/api/settings/', { method: 'PATCH', body }); setHotel(h); toast('Cambios guardados')
+    } catch (x) { toast(x.message, 'err') }
+  }
+  return (
+    <Page title="Mi marca y configuración" subtitle="Los cambios de color se ven en vivo">
+      <form onSubmit={save} className="grid lg:grid-cols-2 gap-6">
+        <div className="card p-5 space-y-4">
+          <h2 className="font-bold">Identidad visual</h2>
+          <div className="flex gap-2">{PRESETS.map(([a, b]) => <button type="button" key={a} onClick={() => preset(a, b)} className="w-9 h-9 rounded-full" style={{ background: `linear-gradient(135deg,${a} 50%,${b} 50%)` }} aria-label={`Paleta ${a}`} />)}</div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Color principal"><input type="color" className="h-11 w-full rounded-app bg-transparent" value={f.primary_color} onChange={(e) => brand('primary_color', e.target.value)} /></Field>
+            <Field label="Color de acento"><input type="color" className="h-11 w-full rounded-app bg-transparent" value={f.accent_color} onChange={(e) => brand('accent_color', e.target.value)} /></Field>
+            <Field label="Tipografía"><select className="input" value={f.font} onChange={(e) => brand('font', e.target.value)}>{FONTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+            <Field label="Bordes"><select className="input" value={f.radius} onChange={(e) => brand('radius', e.target.value)}>{RADII.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+            <Field label="Tema por defecto"><select className="input" value={f.default_theme} onChange={set('default_theme')}><option value="system">Del dispositivo</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></Field>
+            <Field label="Logo (URL)"><input className="input" value={f.logo_url} onChange={set('logo_url')} /></Field></div>
+          <Field label="Imagen de portada (URL)"><input className="input" value={f.cover_url} onChange={set('cover_url')} /></Field>
+          <div className="pt-2"><h3 className="label">Módulos activos</h3><div className="space-y-2">{MODULES.map(([k, l]) => <Toggle key={k} label={l} checked={f.modules[k] !== false} onChange={(v) => setF({ ...f, modules: { ...f.modules, [k]: v } })} />)}</div></div>
+        </div>
+        <div className="card p-5 space-y-3">
+          <h2 className="font-bold">Datos del establecimiento</h2>
+          <Field label="Nombre"><input className="input" required value={f.name} onChange={set('name')} /></Field>
+          <Field label="Eslogan"><input className="input" value={f.tagline} onChange={set('tagline')} /></Field>
+          <Field label="Descripción"><textarea rows={3} className="input" value={f.description} onChange={set('description')} /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Ciudad"><input className="input" value={f.city} onChange={set('city')} /></Field><Field label="País"><input className="input" value={f.country} onChange={set('country')} /></Field>
+            <Field label="Dirección"><input className="input" value={f.address} onChange={set('address')} /></Field><Field label="Teléfono"><input className="input" value={f.phone} onChange={set('phone')} /></Field>
+            <Field label="Email de contacto"><input type="email" className="input" value={f.contact_email} onChange={set('contact_email')} /></Field><Field label="Moneda"><select className="input" value={f.currency} onChange={set('currency')}><option>ARS</option><option>USD</option><option>EUR</option><option>BRL</option><option>CLP</option><option>UYU</option></select></Field></div>
+          <Toggle checked={f.is_published} onChange={(v) => setF({ ...f, is_published: v })} label="Publicado en el directorio" />
+          <button className="btn-primary w-full">Guardar cambios</button>
+        </div>
+      </form>
+    </Page>
+  )
+}
