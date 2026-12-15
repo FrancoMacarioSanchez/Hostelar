@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { BarChart3, BedDouble, CalendarDays, Code2, Crown, ExternalLink, LayoutDashboard, LogOut, Palette, QrCode, Sparkles, Users } from 'lucide-react'
+import { BarChart3, BedDouble, CalendarDays, Code2, Crown, ExternalLink, LayoutDashboard, LogOut, Megaphone, Palette, QrCode, Sparkles, Users } from 'lucide-react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { ThemeToggle } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
+import Ads from './Ads'
 import ApiPage from './ApiPage'
 import Branding from './Branding'
 import Bookings from './Bookings'
@@ -15,7 +16,7 @@ import Memberships from './Memberships'
 import Rooms from './Rooms'
 
 const NAV = [
-  ['', 'Panel', LayoutDashboard, null], ['reservas', 'Reservas', CalendarDays, 'bookings'], ['recepcion', 'Recepción', QrCode, 'bookings'], ['huespedes', 'Huéspedes', Users, 'bookings'], ['metricas', 'Métricas', BarChart3, 'bookings'], ['habitaciones', 'Habitaciones', BedDouble, 'rooms'],
+  ['', 'Panel', LayoutDashboard, null], ['reservas', 'Reservas', CalendarDays, 'bookings'], ['recepcion', 'Recepción', QrCode, 'bookings'], ['huespedes', 'Huéspedes', Users, 'bookings'], ['metricas', 'Métricas', BarChart3, 'bookings'], ['publicidad', 'Publicidad', Megaphone, null], ['habitaciones', 'Habitaciones', BedDouble, 'rooms'],
   ['catalogo', 'Beneficios', Sparkles, 'services'], ['membresias', 'Membresías', Crown, 'memberships'], ['api', 'API', Code2, 'api'], ['marca', 'Mi marca', Palette, null],
 ]
 
@@ -47,7 +48,7 @@ export default function AdminLayout() {
       <main className="flex-1 min-w-0 p-4 md:p-8 pb-28 md:pb-8 max-w-6xl">
         <AnimatePresence mode="wait">
           <Routes location={loc} key={loc.pathname}>
-            <Route index element={<Dashboard />} /><Route path="reservas" element={<Bookings />} /><Route path="recepcion" element={<Reception />} /><Route path="huespedes" element={<Guests />} /><Route path="metricas" element={<Metrics />} /><Route path="habitaciones" element={<Rooms />} />
+            <Route index element={<Dashboard />} /><Route path="reservas" element={<Bookings />} /><Route path="recepcion" element={<Reception />} /><Route path="huespedes" element={<Guests />} /><Route path="metricas" element={<Metrics />} /><Route path="publicidad" element={<Ads />} /><Route path="habitaciones" element={<Rooms />} />
             <Route path="catalogo" element={<Catalog />} /><Route path="membresias" element={<Memberships />} /><Route path="api" element={<ApiPage />} />
             <Route path="marca" element={<Branding />} />
           </Routes>

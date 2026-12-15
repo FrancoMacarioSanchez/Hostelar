@@ -10,6 +10,7 @@ const Auth = lazy(() => import('./pages/Auth'))
 const Directory = lazy(() => import('./pages/Directory'))
 const HotelPublic = lazy(() => import('./pages/HotelPublic'))
 const CheckinPublic = lazy(() => import('./pages/CheckinPublic'))
+const SetPassword = lazy(() => import('./pages/SetPassword'))
 const AdminLayout = lazy(() => import('./pages/admin/Layout'))
 
 function Protected({ children }) {
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/hoteles" element={<Directory />} />
           <Route path="/hotel/:slug" element={<HotelPublic />} />
           <Route path="/checkin/:slug/:token" element={<CheckinPublic />} />
+          <Route path="/definir/:uid/:token" element={<SetPassword />} />
           <Route path="/app/*" element={<Protected><AdminLayout /></Protected>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

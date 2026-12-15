@@ -11,6 +11,12 @@ Base: `/api`. Errores en JSON (`detail` o `errors`).
 | POST | `/api/signup/` | Alta de hotel (`hotel_name`, `email`, `password`, `slug?`, `kind?`, `city?`, `demo?`) |
 | POST | `/api/auth/login/` · `/api/auth/refresh/` | JWT |
 
+| POST | `/api/directory/<slug>/request/` | Pedido de reserva desde la ficha pública (`room`, `bed?`, `check_in`, `check_out`, `guests`, `guest_name`, `guest_email`, `guest_phone?`, `notes?`, `origen?`, `imp?`). Queda «Pendiente». |
+| POST | `/api/auth/definir/` | Define la contraseña con el link del alta desde el Hub (`uid`, `token`, `password`). |
+
+ViajAR (Rumbo, Viajecitos): `/api/viajar/v1/hoteles/` y `/api/viajar/v1/eventos/` → [VIAJAR.md](VIAJAR.md).
+CoreX Hub: `/corex/v1/` → [HUB.md](HUB.md).
+
 ## Pública con API key (header `X-API-Key`)
 Para publicistas/canales. Las claves se crean en el panel (se guardan hasheadas, se muestran una sola vez).
 - `GET /api/h/<slug>/public/hotel/`
@@ -31,3 +37,8 @@ Las reservas validan superposición (por habitación privada o por cama) y calcu
 ## Ficha QR pública (sin clave, con token)
 - `GET /api/directory/<slug>/checkin/<token>/` datos mínimos de la reserva y marca del hotel.
 - `POST` mismo path con los campos del huésped + `accepted_terms: true` (+ `companions`). Solo se aceptan campos permitidos (nunca `is_vip` ni `notes`); queda "Para revisar" hasta que el staff apruebe.
+
+## Publicidad (panel, JWT)
+- `ads/` planes, campañas del hotel y su ciudad. `ads/request/` (POST `plan`, `cities`, `promo_text`) pide un plan.
+- `ads/campaigns/<id>/` PATCH `promo_text`, `cities`, `action: pause|resume`; DELETE cancela un pedido no activado.
+- `ads/metrics/?from=&to=`: impresiones, vistas, clics y reservas (totales, con publicidad, por origen, ciudad y día).

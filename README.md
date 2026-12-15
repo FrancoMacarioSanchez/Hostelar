@@ -19,4 +19,9 @@ Tests: `cd backend && python manage.py test` (necesita PostgreSQL). Producción:
 Cada hotel es una fila `tenants.Hotel` (esquema público) con su esquema PostgreSQL propio. El middleware ([middleware.py](backend/hostelar/middleware.py)) resuelve el hotel por la ruta `/api/h/<slug>/...` (o por dominio propio vía `Domain`). Los usuarios viven en el esquema público y pertenecen a un hotel; `IsHotelStaff` impide acceder a otro hotel.
 
 ## API
-Ver [docs/API.md](docs/API.md).
+Ver [docs/API.md](docs/API.md). Ecosistema ViajAR (Rumbo y Viajecitos): [docs/VIAJAR.md](docs/VIAJAR.md). CoreX Hub: [docs/HUB.md](docs/HUB.md).
+
+## Publicidad
+Los hoteles contratan planes (Visible, Destacado, Premium) para salir primero a quien busca su ciudad en Hostelar,
+Viajecitos y los viajes de Rumbo. La sección **Publicidad** del panel muestra cuántas personas los vieron, visitas,
+clics y reservas por origen y ciudad. Los planes se cobran y activan desde el Hub.

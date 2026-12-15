@@ -225,6 +225,6 @@ def stats(hotel, d0, d1):
         "ctr_pct": pct(totals["clic"] + totals["vista"], totals["impresion"]),
         "conversion_pct": pct(totals["reserva"], totals["vista"] + totals["clic"]),
         "by_origin": sorted([{"origin": o, **v} for o, v in by_origin.items()], key=lambda x: -x["impresion"] - x["vista"]),
-        "by_city": sorted([{"city": c, **v} for c, v in by_city.items()], key=lambda x: -x["impresion"])[:10],
+        "by_city": sorted([{"city": c, **v} for c, v in by_city.items()], key=lambda x: -x["impresion"] - x["vista"])[:10],
         "series": series,
     }
