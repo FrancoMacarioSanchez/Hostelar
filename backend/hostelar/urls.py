@@ -2,6 +2,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from ads import views as ads_views
 from inventory import views
 from tenants.views import settings_view
 
@@ -16,6 +17,10 @@ urlpatterns = [
     path("api/settings/", settings_view),
     path("api/metrics/", views.metrics),
     path("api/uploads/", views.upload),
+    path("api/ads/", ads_views.panel),
+    path("api/ads/request/", ads_views.request_plan),
+    path("api/ads/campaigns/<int:pk>/", ads_views.campaign),
+    path("api/ads/metrics/", ads_views.metrics),
     path("api/public/hotel/", views.PublicHotelView.as_view()),
     path("api/public/availability/", views.PublicAvailabilityView.as_view()),
     path("api/", include(r.urls)),

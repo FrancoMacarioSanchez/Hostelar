@@ -14,7 +14,7 @@ from inventory.auth import IsHotelStaff
 from inventory.views import parse_range
 from django.utils import timezone
 
-from .models import Domain, Hotel
+from .models import Domain, Hotel, norm_city
 
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -90,7 +90,7 @@ def directory(request):
     qs = Hotel.objects.filter(is_published=True)
     q, city = request.query_params.get("q"), request.query_params.get("city")
     if q: qs = qs.filter(name__icontains=q)
-    if city: qs = qs.filter(city__icontains=city)
+    if city: qs = qs.filter(city_key__contains=norm_city(city))
     return Response([hotel_public(h) for h in qs.order_by("name")])
 
 
@@ -134,6 +134,9 @@ def settings_view(request):
                 if f in ("primary_color", "accent_color") and not HEX.match(str(d[f])):
                     return Response({"detail": f"{f}: color hex inválido."}, status=400)
                 setattr(h, f, d[f])
+        for f in ("lat", "lon"):
+            if f in d and d[f] in ("", None):
+                setattr(h, f, None)
         if "gallery" in d:
             g = d["gallery"]
             h.gallery = [str(u)[:300] for u in g[:12]] if isinstance(g, list) else []
@@ -177,3 +180,53 @@ def checkin_public(request, slug, token):
         ci.status, ci.submitted_at = "submitted", timezone.now()
         ci.save()
         return Response({"status": "submitted"})
+
+
+SOURCES = {"rumbo": "rumbo", "viajecitos": "viajecitos"}
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@authentication_classes([])
+def booking_request(request, slug):
+    """Pedido de reserva desde la página pública del hotel. Queda «Pendiente» hasta que el hotel la confirme.
+
+    Si llega desde Rumbo o Viajecitos (origen / imp), se atribuye a ese canal y suma una «reserva» en Publicidad.
+    """
+    from ads import services as ads
+    from inventory.models import Bed, Room
+    from inventory.serializers import BookingSerializer
+    h = _get(slug)
+    if not h or h.modules.get("bookings") is False:
+        return Response({"detail": "Este hotel no recibe reservas online."}, status=404)
+    d = request.data
+    if d.get("website"):  # trampa anti-bots
+        return Response({"status": "pending"}, status=201)
+    name, email = str(d.get("guest_name") or "").strip()[:120], str(d.get("guest_email") or "").strip()[:120]
+    if not name or "@" not in email:
+        return Response({"detail": "Completá tu nombre y un email válido."}, status=400)
+    imp = ads.read_impression(d.get("imp"))
+    origin = ads.clean_origin(d.get("origen") or (imp or {}).get("o") or "hostelar")
+    with schema_context(h.schema_name):
+        room = Room.objects.filter(pk=d.get("room"), is_active=True).first()
+        if not room:
+            return Response({"detail": "Elegí una habitación."}, status=400)
+        bed = None
+        if room.kind == Room.DORM:
+            bed = Bed.objects.filter(pk=d.get("bed"), room=room, is_active=True).first()
+            if not bed:
+                return Response({"detail": "Elegí una cama."}, status=400)
+        s = BookingSerializer(data={
+            "room": room.pk, "bed": bed.pk if bed else None, "guest_name": name, "guest_email": email,
+            "guest_phone": str(d.get("guest_phone") or "")[:40], "guests": d.get("guests") or 1,
+            "check_in": d.get("check_in"), "check_out": d.get("check_out"), "status": "pending",
+            "source": SOURCES.get(origin, "web"), "notes": str(d.get("notes") or "")[:500]})
+        if not s.is_valid():
+            errs = s.errors
+            msg = " ".join(str(m) for v in errs.values() for m in (v if isinstance(v, list) else [v]))
+            return Response({"detail": msg or "Revisá los datos."}, status=400)
+        b = s.save()
+        out = {"status": "pending", "id": b.pk, "total": str(b.total), "nights": b.nights, "currency": h.currency}
+    sponsored = bool(imp and imp.get("h") == h.slug and imp.get("s"))
+    ads.record(h, "reserva", origin, (imp or {}).get("c") or h.city, sponsored)
+    return Response(out, status=201)

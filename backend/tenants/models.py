@@ -1,3 +1,5 @@
+import unicodedata
+
 from django.db import models
 from django_tenants.models import DomainMixin, TenantMixin
 
@@ -5,6 +7,12 @@ FONTS = [("inter", "Inter"), ("poppins", "Poppins"), ("playfair", "Playfair Disp
 RADII = [("sharp", "Recto"), ("soft", "Suave"), ("round", "Redondeado"), ("pill", "Píldora")]
 THEMES = [("system", "Sistema"), ("light", "Claro"), ("dark", "Oscuro")]
 DEFAULT_MODULES = {"rooms": True, "services": True, "memberships": True, "bookings": True, "api": True}
+
+
+def norm_city(text):
+    """Ciudad sin tildes, en minúsculas y con espacios simples: "San Carlos de Bariloche " → "san carlos de bariloche"."""
+    t = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode()
+    return " ".join(t.lower().split())
 
 
 def default_modules():
@@ -27,6 +35,9 @@ class Hotel(TenantMixin):
     city = models.CharField(max_length=80, blank=True)
     country = models.CharField(max_length=80, blank=True, default="Argentina")
     address = models.CharField(max_length=160, blank=True)
+    city_key = models.CharField(max_length=80, blank=True, db_index=True, editable=False)
+    lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    lon = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     phone = models.CharField(max_length=40, blank=True)
     contact_email = models.EmailField(blank=True)
     website = models.URLField(blank=True)
@@ -48,9 +59,13 @@ class Hotel(TenantMixin):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        self.city_key = norm_city(self.city)
+        super().save(*args, **kwargs)
+
     BRAND_FIELDS = ["primary_color", "accent_color", "logo_url", "cover_url", "font", "radius", "default_theme"]
     PROFILE_FIELDS = ["name", "kind", "tagline", "description", "city", "country", "address", "phone",
-                      "contact_email", "website", "currency", "stars", "gallery", "checkin_message", "is_published"]
+                      "contact_email", "website", "currency", "stars", "gallery", "checkin_message", "is_published", "lat", "lon"]
 
 
 class Domain(DomainMixin):

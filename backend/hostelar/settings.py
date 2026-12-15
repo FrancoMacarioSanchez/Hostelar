@@ -29,6 +29,8 @@ SHARED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "corsheaders",
+    "ads",
+    "corex_agent",
 ]
 TENANT_APPS = ["django.contrib.contenttypes", "inventory"]
 INSTALLED_APPS = list(SHARED_APPS) + [a for a in TENANT_APPS if a not in SHARED_APPS]
@@ -41,6 +43,7 @@ AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
     "hostelar.middleware.HotelMiddleware",
+    "corex_agent.middleware.TenantSuspendidoMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -82,6 +85,22 @@ MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOW_ALL_ORIGINS = env("CORS_ALLOW_ALL", "1") == "1"
+# Ecosistema ViajAR (Rumbo y Viajecitos): docs/VIAJAR.md
+HOSTELAR_PUBLIC_URL = env("HOSTELAR_PUBLIC_URL", "")  # p. ej. https://hostelar.corexit.tech (links absolutos)
+VIAJAR_TOKEN = env("VIAJAR_TOKEN", "")  # token compartido para POST /api/viajar/v1/eventos/
+
+# CoreX Hub: docs/HUB.md y docs/API_SAAS.md del repo CoreXit
+COREX_AGENT_TOKEN = env("COREX_AGENT_TOKEN", "")
+COREX_HUB_URL = env("COREX_HUB_URL", "")
+COREX_HUB_INGEST_TOKEN = env("COREX_HUB_INGEST_TOKEN", "")
+COREX_SERVICIO = "hostelar"
+COREX_VERSION = "1.1"
+COREX_TENANT_NAME_FIELD = "name"
+COREX_TENANT_FACTORY = "tenants.corex.crear_tenant"
+COREX_ADMIN_FACTORY = "tenants.corex.crear_admin"
+COREX_ON_ESTADO = "tenants.corex.cambiar_estado"
+COREX_METRICS_COLLECTOR = "tenants.corex.recolectar"
+
 CORS_ALLOW_HEADERS = ["accept", "authorization", "content-type", "x-api-key", "x-requested-with"]
 
 REST_FRAMEWORK = {
