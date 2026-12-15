@@ -1,0 +1,15 @@
+[Unit]
+Description=Hostelar (API Django, gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=hostelar
+Group=hostelar
+WorkingDirectory=/opt/corexit/hostelar/app/backend
+EnvironmentFile=/opt/corexit/hostelar/.env
+ExecStart=/opt/corexit/hostelar/venv/bin/gunicorn hostelar.wsgi:application --bind 127.0.0.1:8097 --workers 3 --timeout 60
+Restart=always
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

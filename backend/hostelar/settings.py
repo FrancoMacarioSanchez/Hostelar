@@ -16,6 +16,8 @@ env = os.environ.get
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-insecure-cambiar-en-produccion")
 DEBUG = env("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS", "*").split(",")
+CSRF_TRUSTED_ORIGINS = [o for o in env("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 SHARED_APPS = [
     "django_tenants",
