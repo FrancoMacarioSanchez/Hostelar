@@ -1,0 +1,23 @@
+/* Lo propio de la landing de Hostelar; la base compartida es ios.css (el original está en CoreXit, landing/static/landing). */
+:root { --tint: #4f46e5; --tint-osc: #a5b0ff; --w1: #1b1446; --w2: #4338ca; --w3: #8b7cf6; --w4: #f5a524; }
+.foto { border-radius: 20px; height: 128px; position: relative; overflow: hidden; background: linear-gradient(#2a1f6b, #7a5be8 60%, #f7b267); }
+.foto svg { position: absolute; inset: auto 0 0; width: 100%; height: 100%; }
+.camas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.camas button { min-height: 62px; border-radius: 16px; background: var(--card); display: grid; place-content: center; justify-items: center; font-size: 13px; font-weight: 600; gap: 2px; transition: background .25s, color .25s; }
+.camas .ic { font-size: 21px; color: var(--verde); }
+.camas button:disabled { color: var(--tx-3); cursor: default; } .camas button:disabled .ic { color: var(--tx-3); }
+.camas button[aria-pressed="true"] { background: var(--tint); color: #fff; } .camas button[aria-pressed="true"] .ic { color: #fff; }
+.ocup { display: grid; grid-template-columns: 74px repeat(5, 1fr); gap: 4px; font-size: 12px; align-items: center; }
+.ocup b { font-weight: 600; } .ocup i { height: 26px; border-radius: 8px; background: var(--fill); } .ocup i.si { background: var(--tint); } .ocup i.pend { background: color-mix(in srgb, var(--tint) 38%, transparent); }
+.ocup span { text-align: center; color: var(--tx-2); font-size: 11px; }
+.consola { border-radius: 26px; overflow: hidden; background: #15151a; color: #e9e9f2; width: 100%; box-shadow: 0 30px 60px -24px rgba(0,0,0,.6); }
+.consola header { display: flex; gap: 8px; padding: 14px 16px; background: #22222a; align-items: center; font-size: 13px; font-weight: 600; } .consola header i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); } .consola header span { margin: 0 auto; translate: -26px; }
+.consola pre { margin: 0; padding: 18px; font: 500 13.5px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; } .consola em { font-style: normal; color: #a5b0ff; } .consola u { text-decoration: none; color: #ffc46b; }
+.muestras { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0 20px; }
+.muestras button { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); transition: transform .35s var(--curva); }
+.muestras button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--tx); }
+.muestras button:active { transform: scale(.9); }
+.marca-h { width: min(380px, 100%); padding: 16px; color: var(--tx); border-radius: calc(var(--rad) + 14px); }
+.marca-h .foto { height: 170px; border-radius: var(--rad); background: linear-gradient(140deg, var(--m1), var(--m2)); }
+.marca-h .btn { border-radius: var(--rad); background: var(--tint); color: #fff; }
+@media (max-width: 560px) { .segmentos.ancha { display: flex; } .segmentos.ancha button { flex: 1; padding: 0 8px; } }
