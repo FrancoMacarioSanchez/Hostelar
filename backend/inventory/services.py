@@ -24,6 +24,12 @@ def busy_units(check_in, check_out, exclude=None):
     return {r for r, b in pairs if b is None}, {b for r, b in pairs if b is not None}
 
 
+def booked(room, bed, start, end):
+    """¿Hay reservas en la unidad? Una habitación compartida sin cama abarca todas sus camas."""
+    qs = Booking.objects.filter(overlapping(start, end), room=room)
+    return (qs.filter(Q(bed=bed) | Q(bed__isnull=True)) if bed else qs).exists()
+
+
 def ensure_free(room, bed, check_in, check_out, exclude=None):
     """Valida que el lugar esté libre. Bloquea la fila de la habitación: dos pedidos a la vez no entran los dos.
     Llamar dentro de una transacción."""

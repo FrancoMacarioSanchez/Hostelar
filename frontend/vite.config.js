@@ -20,7 +20,8 @@ export default defineConfig({
       workbox: {
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
-          { urlPattern: ({ url }) => url.pathname.startsWith('/api/directory'), handler: 'NetworkFirst',
+          // La reserva del huésped cambia y tiene datos suyos: siempre de la red
+          { urlPattern: ({ url }) => url.pathname.startsWith('/api/directory') && !/\/(estadia|checkin|availability|ical|mp)\//.test(url.pathname), handler: 'NetworkFirst',
             options: { cacheName: 'directorio', networkTimeoutSeconds: 4 } },
           { urlPattern: ({ url }) => url.origin.includes('fonts.g'), handler: 'StaleWhileRevalidate', options: { cacheName: 'fonts' } },
         ],

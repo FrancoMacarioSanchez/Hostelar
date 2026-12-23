@@ -10,6 +10,8 @@ const Auth = lazy(() => import('./pages/Auth'))
 const Directory = lazy(() => import('./pages/Directory'))
 const HotelPublic = lazy(() => import('./pages/HotelPublic'))
 const CheckinPublic = lazy(() => import('./pages/CheckinPublic'))
+const Portal = lazy(() => import('./pages/Portal'))
+const Embed = lazy(() => import('./pages/Embed'))
 const SetPassword = lazy(() => import('./pages/SetPassword'))
 const AdminLayout = lazy(() => import('./pages/admin/Layout'))
 
@@ -23,7 +25,7 @@ export default function App() {
   const loc = useLocation()
   const { user } = useAuth()
   // Fuera del panel se vuelve a la marca de Hostelar (salvo hotel público, que aplica la suya)
-  useEffect(() => { if (!loc.pathname.startsWith('/app') && !loc.pathname.startsWith('/hotel/') && !loc.pathname.startsWith('/checkin/')) applyBrand(null) }, [loc.pathname])
+  useEffect(() => { if (!/^\/(app|hotel|checkin|estadia|reservar)(\/|$)/.test(loc.pathname)) applyBrand(null) }, [loc.pathname])
   return (
     <Suspense fallback={<Spinner />}>
       <AnimatePresence mode="wait">
@@ -34,6 +36,8 @@ export default function App() {
           <Route path="/hoteles" element={<Directory />} />
           <Route path="/hotel/:slug" element={<HotelPublic />} />
           <Route path="/checkin/:slug/:token" element={<CheckinPublic />} />
+          <Route path="/estadia/:slug/:token" element={<Portal />} />
+          <Route path="/reservar/:slug" element={<Embed />} />
           <Route path="/definir/:uid/:token" element={<SetPassword />} />
           <Route path="/app/*" element={<Protected><AdminLayout /></Protected>} />
           <Route path="*" element={<Navigate to="/" replace />} />

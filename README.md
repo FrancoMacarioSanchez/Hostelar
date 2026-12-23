@@ -21,6 +21,11 @@ Cada hotel es una fila `tenants.Hotel` (esquema público) con su esquema Postgre
 ## API
 Ver [docs/API.md](docs/API.md). Ecosistema ViajAR (Rumbo y Viajecitos): [docs/VIAJAR.md](docs/VIAJAR.md). CoreX Hub: [docs/HUB.md](docs/HUB.md).
 
+## Operación del hotel
+Seña con Mercado Pago, avisos por mail y WhatsApp, calendario con arrastre, Booking/Airbnb por iCal, tarifas por
+temporada, reseñas verificadas, limpieza, cuenta y caja, facturas con FacturAR, portal del huésped y botón de reservas
+para la web del hotel. Cómo funciona cada parte: [docs/OPERACION.md](docs/OPERACION.md).
+
 ## Publicidad
 Los hoteles contratan planes (Visible, Destacado, Premium) para salir primero a quien busca su ciudad en Hostelar,
 Viajecitos y los viajes de Rumbo. La sección **Publicidad** del panel muestra cuántas personas los vieron, visitas,

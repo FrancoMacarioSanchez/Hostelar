@@ -233,6 +233,8 @@ class BlockSerializer(UnitMixin, serializers.ModelSerializer):
         g = lambda k: a.get(k, getattr(self.instance, k, None))
         if g("end") <= g("start"):
             raise serializers.ValidationError("La fecha de fin tiene que ser posterior.")
+        if services.booked(g("room"), g("bed"), g("start"), g("end")):
+            raise serializers.ValidationError("Hay una reserva en esas fechas. Movela antes de bloquear.")
         return a
 
 

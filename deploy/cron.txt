@@ -1,3 +1,5 @@
 # crontab -u hostelar deploy/cron.txt
 10 3 * * * cd /opt/corexit/hostelar/app/backend && set -a && . /opt/corexit/hostelar/.env && set +a && ../../venv/bin/python manage.py publicidad_diaria >> /srv/hostelar/cron.log 2>&1
 40 * * * * cd /opt/corexit/hostelar/app/backend && set -a && . /opt/corexit/hostelar/.env && set +a && ../../venv/bin/python manage.py corex_push_metricas --dias 2 >> /srv/hostelar/cron.log 2>&1
+# Libera reservas sin pagar, manda los mails, lee Booking/Airbnb y resuelve facturas pendientes
+*/2 * * * * cd /opt/corexit/hostelar/app/backend && set -a && . /opt/corexit/hostelar/.env && set +a && ../../venv/bin/python manage.py hostelar_tareas >> /srv/hostelar/cron.log 2>&1

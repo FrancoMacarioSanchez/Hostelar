@@ -18,6 +18,7 @@ from .auth import IsHotelOwner, IsHotelStaff, IsHotelTeam, who
 from .models import (Block, Booking, CalendarFeed, CashMovement, CashShift, Charge, Invoice, Message, Payment, RateRule, Review, Room, Service,
                      ServiceRequest, Task)
 from .rates import Pricer
+from .services import booked
 from .serializers import (BlockSerializer, CalendarFeedSerializer, RateRuleSerializer, ReviewSerializer, ServiceRequestSerializer,
                           TaskSerializer)
 
@@ -129,10 +130,14 @@ class TaskViewSet(viewsets.ModelViewSet):
                 try:
                     end = date.fromisoformat(str(until))
                 except ValueError:
+                    transaction.set_rollback(True)
                     return bad("Fecha inválida.")
                 if end <= t.due:
                     transaction.set_rollback(True)
                     return bad("El bloqueo tiene que terminar después de la fecha de la tarea.")
+                if booked(t.room, t.bed, t.due, end):
+                    transaction.set_rollback(True)
+                    return bad("Hay una reserva en esas fechas. Movela antes de sacar la habitación de la venta.")
                 t.block = Block.objects.create(room=t.room, bed=t.bed, start=t.due, end=end, source="repair", reason=t.title or "Arreglo")
                 t.save(update_fields=["block"])
         return Response(self.get_serializer(t).data, status=201)

@@ -12,7 +12,7 @@ export default function Metrics() {
   const { hotel } = useAuth(), cur = hotel.currency
   const [range, setRange] = useState({ from: shift(-30), to: shift(1) }), [d, setD] = useState(null)
   useEffect(() => { setD(null); hotelApi(`/api/metrics/?from=${range.from}&to=${range.to}`).then(setD).catch(() => setD(null)) }, [range])
-  const SRC = { manual: 'Recepción', web: 'Web propia', api: 'API / canales', rumbo: 'Rumbo', viajecitos: 'Viajecitos' }
+  const SRC = { manual: 'Recepción', web: 'Página en Hostelar', api: 'API / canales', rumbo: 'Rumbo', viajecitos: 'Viajecitos', widget: 'Botón en tu web' }
   return (
     <Page title="Métricas" subtitle="Indicadores clave del período" action={
       <div className="flex flex-wrap gap-2 items-center">{PERIODS.map(([l, n]) => <button key={l} onClick={() => setRange({ from: shift(-n), to: shift(1) })} className="btn-ghost !py-1.5">{l}</button>)}

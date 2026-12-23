@@ -26,13 +26,14 @@ Respuesta 200:
   "id": "sur-hostel", "nombre": "Sur Hostel", "tipo": "hostel", "ciudad": "San Carlos de Bariloche",
   "direccion": "", "lat": null, "lon": null, "foto": "https://…", "logo": null, "estrellas": 0,
   "descripcion_corta": "…", "precio_desde": 18000.0, "moneda": "ARS", "disponible": true,
-  "puntaje": null, "opiniones": null, "patrocinado": true, "etiqueta": "Destacado",
+  "puntaje": 4.7, "opiniones": 12, "patrocinado": true, "etiqueta": "Destacado",
   "promocion": "10% off reservando con Rumbo",
   "url": "https://<hostelar>/hotel/sur-hostel?origen=rumbo&imp=<token>&desde=…", "impresion": "<token opaco>"}]}
 ```
 - Orden: primero los hoteles con campaña activa en esa ciudad cuyo plan incluye el canal del `origen` (por prioridad
-  del plan, rotando al azar entre iguales); después los orgánicos (por estrellas y nombre).
-- `id` es el slug del hotel. `tipo`: `hotel`, `hostel` u `otro`. `puntaje`/`opiniones`: null (todavía no hay reseñas).
+  del plan, rotando al azar entre iguales); después los orgánicos (por estrellas, puntaje y nombre).
+- `id` es el slug del hotel. `tipo`: `hotel`, `hostel` u `otro`. `puntaje` (1 a 5) y `opiniones` (cantidad) salen de las
+  reseñas de quienes se alojaron; null si el hotel todavía no tiene.
 - Cada resultado suma una **impresión** al responder (salvo `contar=0`).
 - `url` lleva a la ficha pública del hotel (`/hotel/<slug>`). Al abrirla se cuenta la **vista** y, si la persona
   pide una reserva ahí, la reserva queda con canal `rumbo`/`viajecitos` y suma una **reserva** en Publicidad.

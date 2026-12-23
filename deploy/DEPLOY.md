@@ -49,6 +49,9 @@ python manage.py corex_setup hostelar --api-url https://hostelar.corexit.tech/co
 El token de ingesta que imprime va en `COREX_HUB_INGEST_TOKEN` de Hostelar. Planes de publicidad: docs/HUB.md.
 
 ## Actualizar
+La primera vez con docs/OPERACION.md: completar `CLAVE_CIFRADO`, `EMAIL_*`, `VIAJECITOS_URL` y `VIAJAR_API_KEY` en `.env`, y
+volver a cargar el cron (`sudo crontab -u hostelar deploy/cron.txt`): sin la tarea `hostelar_tareas` no salen mails ni se
+liberan las reservas sin pagar.
 ```bash
 cd /opt/corexit/hostelar/app && sudo -u hostelar git pull
 sudo -u hostelar ../venv/bin/pip install -r backend/requirements.txt
