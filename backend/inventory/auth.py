@@ -26,8 +26,29 @@ class HasApiKey(BasePermission):
         return isinstance(request.auth, ApiKey)
 
 
-class IsHotelStaff(BasePermission):
-    """El usuario debe pertenecer al hotel resuelto por la URL."""
+def _member(request):
+    u = request.user
+    return bool(u and u.is_authenticated and u.hotel_id and u.hotel_id == getattr(request.tenant, "pk", None))
+
+
+class IsHotelTeam(BasePermission):
+    """Cualquiera del equipo, incluida limpieza."""
     def has_permission(self, request, view):
-        u = request.user
-        return bool(u and u.is_authenticated and u.hotel_id and u.hotel_id == getattr(request.tenant, "pk", None))
+        return _member(request)
+
+
+class IsHotelStaff(BasePermission):
+    """El usuario debe pertenecer al hotel resuelto por la URL. Limpieza solo entra a sus tareas."""
+    def has_permission(self, request, view):
+        return _member(request) and request.user.role != "cleaning"
+
+
+class IsHotelOwner(BasePermission):
+    message = "Solo el dueño puede cambiar esto."
+
+    def has_permission(self, request, view):
+        return _member(request) and request.user.role == "owner"
+
+
+def who(request):
+    return (request.user.get_full_name() or request.user.email or request.user.username)[:120]

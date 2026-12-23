@@ -91,6 +91,21 @@ CORS_ALLOW_ALL_ORIGINS = env("CORS_ALLOW_ALL", "1") == "1"
 HOSTELAR_PUBLIC_URL = env("HOSTELAR_PUBLIC_URL", "")  # p. ej. https://hostelar.corexit.tech (links absolutos)
 VIAJAR_TOKEN = env("VIAJAR_TOKEN", "")  # token compartido para POST /api/viajar/v1/eventos/
 
+# Promos de comercios cercanos en el portal del huésped (Viajecitos, docs/VIAJAR.md)
+VIAJECITOS_URL = env("VIAJECITOS_URL", "").rstrip("/")
+VIAJAR_API_KEY = env("VIAJAR_API_KEY", "")
+
+# Cobros y facturación (docs/OPERACION.md). Sin CLAVE_CIFRADO no se guardan credenciales de los hoteles.
+CLAVE_CIFRADO = env("CLAVE_CIFRADO", "")
+MP_API = env("MP_API", "https://api.mercadopago.com")
+FACTURAR_URL = env("FACTURAR_URL", "https://facturar.corexit.tech").rstrip("/")
+
+# Correo saliente: sin EMAIL_HOST se imprime en el log
+from hostelar.correo_config import configuracion as _correo  # noqa: E402
+
+globals().update(_correo(lambda k, d="": env(k, d), lambda k, d=False: env(k, "1" if d else "0").lower() in ("1", "true", "si"),
+                         "Hostelar", "no-reply@corexit.tech", "hostelar.correo_saliente"))
+
 # CoreX Hub: docs/HUB.md y docs/API_SAAS.md del repo CoreXit
 COREX_AGENT_TOKEN = env("COREX_AGENT_TOKEN", "")
 COREX_HUB_URL = env("COREX_HUB_URL", "")

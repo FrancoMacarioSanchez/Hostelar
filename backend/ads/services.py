@@ -90,7 +90,7 @@ def _price_info(hotel, check_in=None, check_out=None, guests=1):
     from inventory.models import Bed, Room
     with schema_context(hotel.schema_name):
         if check_in and check_out:
-            av = inv.availability(check_in, check_out, guests)["results"]
+            av = inv.availability(check_in, check_out, guests, enforce_min=True)["results"]
             prices = [Decimal(r["price_per_night"]) for r in av if "price_per_night" in r]
             prices += [Decimal(b["price_per_night"]) for r in av for b in r.get("available_beds", [])]
             return (min(prices) if prices else None), bool(av)
@@ -128,7 +128,7 @@ def search(city="", lat=None, lon=None, check_in=None, check_out=None, guests=1,
                     promoted[c.hotel_id] = c
     # Patrocinados por prioridad del plan (rotación al azar entre iguales), después orgánicos
     pro = sorted([h for h in hotels if h.id in promoted], key=lambda h: (-promoted[h.id].plan.priority, random.random()))
-    org = sorted([h for h in hotels if h.id not in promoted], key=lambda h: (-h.stars, h.name.lower()))
+    org = sorted([h for h in hotels if h.id not in promoted], key=lambda h: (-h.stars, -(h.rating or 0), h.name.lower()))
     chosen = (pro + org)[:limit]
     out = []
     for h in chosen:
@@ -145,7 +145,7 @@ def search(city="", lat=None, lon=None, check_in=None, check_out=None, guests=1,
             "foto": _abs(h.cover_url or (h.gallery[0] if h.gallery else "") or h.logo_url, base_url),
             "logo": _abs(h.logo_url, base_url), "estrellas": h.stars, "descripcion_corta": h.tagline,
             "precio_desde": float(price) if price is not None else None, "moneda": h.currency,
-            "disponible": available, "puntaje": None, "opiniones": None,
+            "disponible": available, "puntaje": float(h.rating) if h.rating is not None else None, "opiniones": h.reviews_count or None,
             "patrocinado": bool(camp), "etiqueta": camp.plan.badge if camp else "",
             "promocion": (camp.promo_text or None) if camp else None, "url": url, "impresion": token,
         })

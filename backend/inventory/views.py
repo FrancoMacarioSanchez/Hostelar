@@ -3,6 +3,7 @@ import uuid
 from datetime import date, timedelta
 
 from django.conf import settings
+from django.db.models import ProtectedError
 from django.utils import timezone
 
 from rest_framework import status, viewsets
@@ -27,8 +28,8 @@ def parse_range(request):
         guests = int(request.query_params.get("guests", 1))
     except (KeyError, ValueError):
         return None, Response({"detail": "Parámetros requeridos: check_in, check_out (YYYY-MM-DD); opcional guests."}, status=400)
-    if co <= ci:
-        return None, Response({"detail": "check_out debe ser posterior a check_in."}, status=400)
+    if co <= ci or (co - ci).days > 365:
+        return None, Response({"detail": "check_out debe ser posterior a check_in (hasta 365 noches)."}, status=400)
     return (ci, co, guests), None
 
 
@@ -85,6 +86,13 @@ class BookingViewSet(StaffModelViewSet):
         return err or Response(services.availability(*r))
 
 
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response({"detail": "Tiene pagos o facturas: no se borra, cancelala."}, status=409)
+
+
 class ApiKeyViewSet(StaffModelViewSet):
     queryset = ApiKey.objects.all()
     serializer_class = ApiKeySerializer
@@ -116,7 +124,7 @@ class PublicHotelView(PublicBase):
 class PublicAvailabilityView(PublicBase):
     def get(self, request):
         r, err = parse_range(request)
-        return err or Response(services.availability(*r))
+        return err or Response(services.availability(*r, enforce_min=True))
 
 
 class GuestViewSet(StaffModelViewSet):

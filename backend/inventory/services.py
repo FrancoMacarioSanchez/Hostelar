@@ -3,35 +3,82 @@ from decimal import Decimal
 
 from django.db.models import Count, Q, Sum
 
-from .models import Amenity, Bed, Booking, Guest, MembershipPlan, Room, Service
+from .models import Amenity, Bed, Block, Booking, Guest, MembershipPlan, Room, Service, Task
+from .rates import Pricer
+
+overlapping = Booking.overlapping
+NOT_SOLD = ["cancelled", "awaiting"]
 
 
-def overlapping(check_in, check_out):
-    return Q(status__in=Booking.ACTIVE, check_in__lt=check_out, check_out__gt=check_in)
+class Clash(Exception):
+    """El lugar no está libre. El mensaje se muestra tal cual."""
 
 
-def availability(check_in, check_out, guests=1):
-    """Habitaciones privadas libres y camas libres de compartidas para el rango dado."""
-    busy = Booking.objects.filter(overlapping(check_in, check_out))
-    busy_rooms = set(busy.filter(bed__isnull=True).values_list("room_id", flat=True))
-    busy_beds = set(busy.filter(bed__isnull=False).values_list("bed_id", flat=True))
+def busy_units(check_in, check_out, exclude=None):
+    """(ids de habitaciones ocupadas enteras, ids de camas ocupadas), contando reservas y bloqueos."""
+    qs = Booking.objects.filter(overlapping(check_in, check_out))
+    if exclude:
+        qs = qs.exclude(pk=exclude)
+    pairs = list(qs.values_list("room_id", "bed_id")) + \
+        list(Block.objects.filter(start__lt=check_out, end__gt=check_in).values_list("room_id", "bed_id"))
+    return {r for r, b in pairs if b is None}, {b for r, b in pairs if b is not None}
+
+
+def ensure_free(room, bed, check_in, check_out, exclude=None):
+    """Valida que el lugar esté libre. Bloquea la fila de la habitación: dos pedidos a la vez no entran los dos.
+    Llamar dentro de una transacción."""
+    Room.objects.select_for_update().filter(pk=room.pk).first()
+    rooms, beds = busy_units(check_in, check_out, exclude)
+    if room.pk in rooms or (bed and bed.pk in beds):
+        blocked = Block.objects.filter(room=room, start__lt=check_out, end__gt=check_in).filter(Q(bed__isnull=True) | Q(bed=bed)).exists()
+        raise Clash("Esas fechas están bloqueadas (arreglo u otro canal)." if blocked else "Ya hay una reserva que se superpone en esas fechas.")
+
+
+def availability(check_in, check_out, guests=1, enforce_min=False):
+    """Habitaciones privadas libres y camas libres de compartidas para el rango dado, con la tarifa de cada noche.
+
+    enforce_min: respeta la estadía mínima (sitio público). Lo que no llega queda en `min_stay`.
+    """
+    busy_rooms, busy_beds = busy_units(check_in, check_out)
     nights = max((check_out - check_in).days, 1)
-    out = []
+    out, short = [], []
+    pricer = Pricer()
     for room in Room.objects.filter(is_active=True).prefetch_related("amenities", "beds"):
         base = {"id": room.id, "name": room.name, "kind": room.kind, "capacity": room.capacity, "bathroom": room.bathroom,
                 "photo_url": room.photo_url, "amenities": [a.name for a in room.amenities.all() if a.is_active]}
         if room.kind == Room.PRIVATE:
             if room.id in busy_rooms or room.capacity < guests:
                 continue
-            out.append({**base, "price_per_night": str(room.price), "total": str(room.price * nights)})
+            q = pricer.quote(room, None, check_in, check_out)
+            if enforce_min and nights < q["min_nights"]:
+                short.append({"id": room.id, "name": room.name, "min_nights": q["min_nights"]})
+                continue
+            out.append({**base, **q})
         else:
             beds = [b for b in room.beds.all() if b.is_active and b.id not in busy_beds and room.id not in busy_rooms]
-            if len(beds) < guests:
+            if not beds or len(beds) < guests:
                 continue
-            out.append({**base, "available_beds": [
-                {"id": b.id, "label": b.label, "type": b.bed_type, "price_per_night": str(b.effective_price),
-                 "total": str(b.effective_price * nights)} for b in beds]})
-    return {"check_in": check_in, "check_out": check_out, "nights": nights, "results": out}
+            quotes = [(b, pricer.quote(room, b, check_in, check_out)) for b in beds]
+            need = quotes[0][1]["min_nights"]
+            if enforce_min and nights < need:
+                short.append({"id": room.id, "name": room.name, "min_nights": need})
+                continue
+            out.append({**base, "min_nights": need, "available_beds": [
+                {"id": b.id, "label": b.label, "type": b.bed_type, **q} for b, q in quotes]})
+    return {"check_in": check_in, "check_out": check_out, "nights": nights, "results": out, "min_stay": short}
+
+
+def on_status_change(booking, before):
+    """Efectos de cambiar el estado: al irse, la unidad queda para limpiar y se crea la tarea."""
+    if booking.status == before:
+        return
+    if booking.status == "checked_out":
+        unit = booking.bed or booking.room
+        type(unit).objects.filter(pk=unit.pk).update(clean_status="dirty")
+        if not Task.objects.filter(kind="clean", room=booking.room, bed=booking.bed).exclude(status="done").exists():
+            Task.objects.create(kind="clean", room=booking.room, bed=booking.bed, title=f"Limpiar {booking.unit_name}")
+    from . import mailer
+    mailer.on_status(booking, before)
 
 
 def room_dict(r):
@@ -72,22 +119,26 @@ def dashboard():
     active = Booking.objects.filter(overlapping(today, today + timedelta(days=1)))
     occupied = active.count()
     month_start = today.replace(day=1)
-    revenue = Booking.objects.filter(check_in__gte=month_start).exclude(status="cancelled").aggregate(t=Sum("total"))["t"] or Decimal(0)
+    revenue = Booking.objects.filter(check_in__gte=month_start).exclude(status__in=NOT_SOLD).aggregate(t=Sum("total"))["t"] or Decimal(0)
     series = []
     for i in range(14):
         d = today + timedelta(days=i)
         n = Booking.objects.filter(overlapping(d, d + timedelta(days=1))).count()
         series.append({"date": d, "occupied": n, "units": units})
     by_status = dict(Booking.objects.values_list("status").annotate(n=Count("id")))
-    from .models import CheckinRequest
+    from .models import CheckinRequest, Payment, ServiceRequest
     in_house = list(Booking.objects.filter(status="checked_in").values("id", "guest_name", "room__name", "check_out")[:8])
     return {"in_house": in_house, "pending_checkins": CheckinRequest.objects.filter(status="submitted").count(),
+            "tasks_open": Task.objects.exclude(status="done").filter(due__lte=today).count(),
+            "requests_new": ServiceRequest.objects.filter(status="new").count(),
+            "conflicts": Block.objects.filter(conflict=True, end__gte=today).count(),
+            "to_refund": Payment.objects.filter(status="to_refund").count(),
             "guests_total": Guest.objects.count(), "rooms": rooms.count(), "units": units, "beds": beds, "occupied_today": occupied,
             "occupancy_pct": round(100 * occupied / units) if units else 0,
-            "arrivals_today": Booking.objects.filter(check_in=today).exclude(status="cancelled").count(),
-            "departures_today": Booking.objects.filter(check_out=today).exclude(status="cancelled").count(),
+            "arrivals_today": Booking.objects.filter(check_in=today).exclude(status__in=NOT_SOLD).count(),
+            "departures_today": Booking.objects.filter(check_out=today).exclude(status__in=NOT_SOLD).count(),
             "revenue_month": str(revenue), "bookings_by_status": by_status, "forecast": series,
-            "upcoming": list(Booking.objects.filter(check_in__gte=today).exclude(status="cancelled").order_by("check_in")[:6]
+            "upcoming": list(Booking.objects.filter(check_in__gte=today).exclude(status__in=NOT_SOLD).order_by("check_in")[:6]
                              .values("id", "guest_name", "check_in", "check_out", "room__name", "status"))}
 
 
@@ -99,7 +150,7 @@ def metrics(d0, d1):
     d1 = d0 + timedelta(days=days)
     units = Room.objects.filter(is_active=True, kind=Room.PRIVATE).count() + \
         Bed.objects.filter(is_active=True, room__is_active=True, room__kind=Room.DORM).count()
-    live = Booking.objects.filter(check_in__lt=d1, check_out__gt=d0).exclude(status="cancelled").select_related("room", "guest")
+    live = Booking.objects.filter(check_in__lt=d1, check_out__gt=d0).exclude(status__in=NOT_SOLD).select_related("room", "guest")
     occ, rev = defaultdict(int), defaultdict(Decimal)
     by_room, by_source = defaultdict(lambda: {"nights": 0, "revenue": Decimal(0)}), defaultdict(lambda: {"bookings": 0, "revenue": Decimal(0)})
     nights_total, revenue_total = 0, Decimal(0)
@@ -116,7 +167,7 @@ def metrics(d0, d1):
         by_room[b.room.name]["nights"] += n
         by_room[b.room.name]["revenue"] += rate * n
     arrivals = Booking.objects.filter(check_in__gte=d0, check_in__lt=d1).select_related("guest", "member")
-    valid = [b for b in arrivals if b.status != "cancelled"]
+    valid = [b for b in arrivals if b.status not in NOT_SOLD]
     cancelled = arrivals.filter(status="cancelled").count()
     for b in valid:
         by_source[b.source]["bookings"] += 1
@@ -129,7 +180,7 @@ def metrics(d0, d1):
     for b in valid:
         if b.guest_id and b.guest.nationality:
             nat[b.guest.nationality] += 1
-    returning = sum(1 for g in guest_ids if Booking.objects.filter(guest_id=g).exclude(status="cancelled").count() > 1)
+    returning = sum(1 for g in guest_ids if Booking.objects.filter(guest_id=g).exclude(status__in=NOT_SOLD).count() > 1)
     series = [{"date": d0 + timedelta(days=i), "occupied": occ[d0 + timedelta(days=i)],
                "revenue": float(rev[d0 + timedelta(days=i)])} for i in range(days)]
     return {
