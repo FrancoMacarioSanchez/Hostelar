@@ -57,3 +57,7 @@ Header `Authorization: Bearer <VIAJAR_TOKEN>` (obligatorio).
 ## 3. Eventos del propio Hostelar
 El frontend de Hostelar manda `POST /api/directory/<slug>/track/` (`{"tipo": "vista", "origen", "imp", "visitante"}`)
 al abrir la ficha: una vista por navegador, hotel y día. No hace falta que Rumbo ni Viajecitos lo usen.
+
+## 4. Viajes de Viajecitos a Rumbo
+Desde diciembre de 2026 Viajecitos comparte un viaje armado con `GET {VIAJECITOS_URL}/api/viajar/viaje/<token>/` y Rumbo
+lo importa. El contrato está en `docs/VIAJAR.md` de Viajecitos. Hostelar no lo consume y no tiene que cambiar nada.
