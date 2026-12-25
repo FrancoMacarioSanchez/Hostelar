@@ -4,6 +4,8 @@ import barrio from '../landing/barrio.css?inline'
 import propio from '../landing/hostelar.css?inline'
 import iconos from '../landing/iconos.svg?raw'
 import fija from '../landing/fija.webp'
+import cel from '../landing/fija-cel.webp'
+import celNoche from '../landing/fija-cel-noche.webp'
 import { useTheme } from '../lib/theme'
 
 // barrio.css, la letra y escena.js son copias: se editan y se compilan en CoreXit (tools/escenas).
@@ -100,7 +102,7 @@ export default function Landing() {
       </header>
 
       <main id="contenido">
-        <div className="historia" data-historia ref={historia}>
+        <div className="historia" data-historia ref={historia} style={{ '--foto-d': `url(${cel})`, '--foto-n': `url(${celNoche})` }}>
           <div className="lienzo"><img className="fija" src={fija} alt="" loading="lazy" /></div>
 
           <section className="paso portada" data-paso id="inicio"><div className="dicho">

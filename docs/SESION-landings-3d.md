@@ -26,3 +26,11 @@ Se mantienen los planes, los enlaces y las secciones que ya estaban. Los datos d
 
 ## Nota
 La escena se baja aparte y solo en la landing: queda fuera de lo que guarda la PWA. El tema sigue siendo el de la app (clase `.dark`).
+
+## Versión celular (2026-12-25)
+Pedido de Franco: «Revisa la version mobile que anda medio medio. Optimizalo y mergea todos los cambios».
+- La escena usa justo el lugar que deja libre el texto; la ficha queda quieta al pie y se desvanece al irse. Celular acostado: texto y escena lado a lado.
+- Mientras carga el 3D, la portada muestra una foto de la misma escena (`fija-cel.webp` y `fija-cel-noche.webp`).
+- En celular la escena se arma con menos facetas y el motor ajusta resolución y ritmo según el equipo.
+- El motor y los estilos se editan en CoreXit (`tools/escenas`, `docs/SESION-landings-3d.md`) y se recompilan hacia acá.
+- **Sin verificar en celulares reales.** Falta el deploy (orden escrita de Franco).
