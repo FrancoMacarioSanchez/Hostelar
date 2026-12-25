@@ -127,3 +127,12 @@ def ticket_publicidad(hotel, campaign, user):
     except Exception:  # noqa: BLE001 - el pedido queda guardado igual; el Hub lo ve en publicidad/campanias/
         logger.exception("No se pudo abrir el ticket de publicidad en el Hub")
         return False
+
+
+def opinante(request):
+    """COREX_OPINIONES_IDENTIDAD (corex_opiniones.py): quién opina."""
+    u = request.user
+    if not u.hotel_id:
+        return None
+    return {"usuario_id": u.pk, "usuario": u.email or u.username, "nombre": u.get_full_name(), "rol": u.get_role_display(),
+            "desde": u.date_joined, "tenant": u.hotel.schema_name, "tenant_nombre": u.hotel.name}

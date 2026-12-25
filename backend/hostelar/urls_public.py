@@ -5,7 +5,7 @@ from django.views.static import serve
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from accounts.views import LoginView, me, set_password
+from accounts.views import LoginView, me, opiniones, set_password
 from ads import views as ads_views
 from inventory import portal
 from tenants import views
@@ -17,6 +17,7 @@ urlpatterns = [
     path("api/auth/login/", LoginView.as_view()),
     path("api/auth/refresh/", TokenRefreshView.as_view()),
     path("api/auth/me/", me),
+    path("api/opiniones/", opiniones),
     path("api/auth/definir/", set_password),
     path("api/directory/", views.directory),
     path("api/directory/<slug:slug>/", views.directory_detail),

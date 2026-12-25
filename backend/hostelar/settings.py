@@ -111,6 +111,8 @@ COREX_AGENT_TOKEN = env("COREX_AGENT_TOKEN", "")
 COREX_HUB_URL = env("COREX_HUB_URL", "")
 COREX_HUB_INGEST_TOKEN = env("COREX_HUB_INGEST_TOKEN", "")
 COREX_SERVICIO = "hostelar"
+# Opiniones de los usuarios → Hub (corex_opiniones.py)
+COREX_OPINIONES_IDENTIDAD = "tenants.corex.opinante"
 COREX_VERSION = "1.1"
 COREX_TENANT_NAME_FIELD = "name"
 COREX_TENANT_FACTORY = "tenants.corex.crear_tenant"

@@ -7,6 +7,8 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+import corex_opiniones
+
 
 class LoginSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
@@ -27,6 +29,12 @@ class LoginView(TokenObtainPairView):
 @api_view(["GET"])
 def me(request):
     return Response(user_dict(request.user))
+
+
+@api_view(["GET", "POST"])
+def opiniones(request):
+    """El panel de opiniones (corex_opiniones.py), con el token del hotel en lugar de una sesión."""
+    return corex_opiniones.opiniones(request._request)
 
 
 @api_view(["POST"])

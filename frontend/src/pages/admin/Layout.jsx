@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Modal, ThemeToggle } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
+import '../../lib/opiniones'
 import Ads from './Ads'
 import ApiPage from './ApiPage'
 import Branding from './Branding'
@@ -40,6 +41,11 @@ export default function AdminLayout() {
   const loc = useLocation()
   const [more, setMore] = useState(false)
   useEffect(() => { setMore(false) }, [loc.pathname])
+  // Cada tanto pregunta qué tan bien funciona Hostelar
+  useEffect(() => window.corexOpiniones({
+    url: `${import.meta.env.VITE_API || ''}/api/opiniones/`, cabeceras: () => ({ Authorization: `Bearer ${localStorage.getItem('hst-token')}` }), usuario: user.id, evitar: '^/app/(recepcion|cobros)', abajoMovil: 78,
+    tema: { fondo: 'rgb(var(--surface))', texto: 'rgb(var(--ink))', linea: 'rgb(var(--line))', acento: 'rgb(var(--brand))', letra: 'var(--font), system-ui, sans-serif' },
+  }), [user.id])
   const cleaning = user.role === 'cleaning'
   const groups = NAV.map(([g, items]) => [g, items.filter(([to, , , m, owner]) => (cleaning ? to === 'limpieza' : (!m || hotel?.modules?.[m] !== false) && (!owner || user.role === 'owner')))]).filter(([, x]) => x.length)
   const all = groups.flatMap(([, x]) => x), bar = all.filter(([to]) => BAR.includes(to))
