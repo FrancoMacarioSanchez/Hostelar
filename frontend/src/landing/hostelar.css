@@ -1,0 +1,10 @@
+/* Landing de Hostelar: sus colores y lo que no está en barrio.css. Se monta solo con la página (src/pages/Landing.jsx). */
+:root { --campo-d: #5b5ff0; --campo-n: #12123a; --tinta-d: #ffffff; --tinta-n: #ececff; --fuerte-d: #ffc24a; --fuerte-n: #ffc24a; --sobre-d: #1b1a4b; --sobre-n: #1b1a4b; --h: .9; --hc: .9; }
+/* la app define un .btn propio con Tailwind: acá manda el de la landing */
+.btn { font-size: 1.05rem; } .btn.chico { font-size: 16px; } .btn:disabled { background: var(--suave); color: var(--letra-2); box-shadow: none; opacity: 1; cursor: default; } .btn:active { scale: none; }
+.mando .btn:not(.chico) { width: 100%; }
+.camas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .camas button { min-height: 50px; border-radius: 13px; background: var(--suave); font-weight: 650; font-size: 1rem; line-height: 1.15; } .camas button:hover:enabled { background: var(--linea); }
+.camas button[aria-pressed="true"], .opciones button[aria-pressed="true"] { background: var(--fuerte) !important; color: var(--sobre); } .camas button:disabled { text-decoration: line-through; color: var(--letra-2); background: none; box-shadow: inset 0 0 0 2px var(--linea); cursor: default; }
+.paletas { display: flex; flex-wrap: wrap; gap: 10px; } .paletas button { width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); } .paletas button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--letra); }
+.consola { margin: 0; padding: 26px; border-radius: 26px; background: #14133a; color: #e6e7ff; font: 500 .98rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto; } .consola em { font-style: normal; color: #ffc24a; } .consola u { text-decoration: none; color: #8ee3b8; }
+.puntos { margin-top: 26px; display: grid; gap: 14px; } .puntos li { padding-top: 14px; border-top: 2px solid var(--linea); font-weight: 620; }

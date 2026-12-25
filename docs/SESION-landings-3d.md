@@ -1,0 +1,28 @@
+# Landing en 3D (Hostelar, 2026-12-24)
+
+Pedido de Franco: «Haceme las mejores landings modernas y con buenas animaciones, objetos 3d, etc». Aprobó el estilo con las de corexit.tech y pidió pasar estas a `main` al terminar. Reemplaza el estilo iOS ([SESION-landings-ios.md](SESION-landings-ios.md)).
+
+## Qué se hizo
+Una escena 3D fija detrás de los textos: al bajar, la cámara viaja de una parada a la otra, y los objetos responden a los controles de la página.
+- Portada: el hostel abierto, con viajeros que entran y ocupan su cama.
+- Cuchetas: se eligen las camas y se ven ocupadas.
+- Una venta se descuenta a la vez en la web, el celular y el cartel.
+- La marca: la paleta y los bordes elegidos cambian la fachada y toda la página.
+
+Se mantienen los planes, los enlaces y las secciones que ya estaban. Los datos de los ejemplos son inventados.
+
+## Dónde está cada cosa
+- Página: `frontend/src/pages/Landing.jsx`. Estilos, letra, escena compilada e imágenes: `frontend/src/landing/`.
+- **La escena se edita en CoreXit**, `tools/escenas/src/propias/hostelar.js`, y se compila con `node build.mjs hostelar` con los dos repos clonados al lado. `escena.js`, `barrio.css` y la letra son copias: no se editan acá.
+- `fija.webp` es lo que se ve sin WebGL y `og.jpg` lo que aparece al compartir el enlace. Se rehacen con `tools/escenas/fotos.cjs`.
+
+## Verificado
+- `npm run build` en verde; ir a otra pantalla y volver desmonta y monta bien la escena. El backend no se tocó.
+- Navegador: controles, día y noche, 1280 y 390 px, movimiento reducido y sin WebGL.
+- **Sin verificar:** fluidez en celulares y computadoras reales.
+
+## Falta
+- Deploy (compilar el frontend), con orden escrita de Franco.
+
+## Nota
+La escena se baja aparte y solo en la landing: queda fuera de lo que guarda la PWA. El tema sigue siendo el de la app (clase `.dark`).

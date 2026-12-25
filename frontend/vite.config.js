@@ -18,6 +18,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globIgnores: ['**/escena-*.js'],   // la escena 3D es solo de la landing: no se guarda en el equipo de quien usa la app
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           // La reserva del huésped cambia y tiene datos suyos: siempre de la red
