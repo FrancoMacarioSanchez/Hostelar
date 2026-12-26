@@ -34,7 +34,3 @@ Pedido de Franco: «Revisa la version mobile que anda medio medio. Optimizalo y 
 - En celular la escena se arma con menos facetas y el motor ajusta resolución y ritmo según el equipo.
 - El motor y los estilos se editan en CoreXit (`tools/escenas`, `docs/SESION-landings-3d.md`) y se recompilan hacia acá.
 - **Sin verificar en celulares reales.** Falta el deploy (orden escrita de Franco).
-
-## Textos más argentinos (2026-12-25, pedido de Franco)
-- Los textos de la landing usan voseo y palabras de acá («al toque», «de una», «posta», «laburo», «sin bardo»), sin malas palabras. Precios, límites, preguntas legales y técnicas dicen lo mismo que antes.
-- Los títulos grandes van en líneas de hasta 18 letras para que entren en un celular de 360 px.
