@@ -19,12 +19,12 @@ const CAMAS = [['C1 abajo', 1], ['C1 arriba', 0], ['C2 abajo', 1], ['C2 arriba',
 const PALETAS = [['#6366f1', '#f59e0b', 'Índigo'], ['#10b981', '#f43f5e', 'Selva'], ['#0ea5e9', '#f97316', 'Mar'], ['#ec4899', '#8b5cf6', 'Neón'], ['#b45309', '#14532d', 'Tierra']]
 const BORDES = ['Rectos', 'Suaves', 'Redondos', 'Píldora']
 const FUNCIONES = [
-  ['Habitaciones y camas', 'Privadas por noche o compartidas por cama: cuchetas, queen, king. Precio por cama y estado en vivo.'],
+  ['Habitaciones y camas', 'Privadas por noche o compartidas por cama: cuchetas, queen, king. Precio por cama y cómo está cada una, en vivo.'],
   ['Beneficios y servicios', 'Qué incluye cada tarifa: desayuno, lockers, tours. Con disponibilidad diaria, horarios y cupos.'],
-  ['Membresías', 'Planes mensuales o anuales con descuento automático en reservas y beneficios exclusivos.'],
-  ['Reservas y ocupación', 'Tablero con ocupación, llegadas, salidas e ingresos. Dos reservas nunca se pisan.'],
-  ['Se instala como una app', 'Funciona en el celular con modo claro y oscuro, sin pasar por tiendas.'],
-  ['Datos aislados', 'Cada hotel tiene su propio esquema de base de datos, separado de los demás.'],
+  ['Membresías', 'Planes por mes o por año, con descuento automático en las reservas y beneficios exclusivos.'],
+  ['Reservas y ocupación', 'Quién llega, quién se va, cuánto entró y qué tan lleno estás. Dos reservas nunca se pisan.'],
+  ['Se instala como una app', 'Anda en el celu, de día y de noche, sin bajarla de ninguna tienda.'],
+  ['Tus datos, aparte', 'Cada hotel tiene su propio esquema de base de datos, separado de los demás.'],
 ]
 const API = ['Claves por canal, que revocás en un clic', 'Habitaciones y camas libres por rango de fechas', 'Beneficios, servicios y membresías de cada hotel', 'Directorio público con todos los establecimientos']
 
@@ -51,7 +51,7 @@ function Canales() {
   const vender = () => { const n = libres ? libres - 1 : 4; setLibres(n); avisar({ libres: n }) }
   return (
     <div className="mando"><div className="fila">
-      <span><b>{libres ? `${libres} ${libres === 1 ? 'cama libre' : 'camas libres'}` : 'Completo'}</b><br /><span className="chi" role="status">{libres ? 'Igual en tu web, la app y el cartel.' : 'Nadie puede reservar de más.'}</span></span>
+      <span><b>{libres ? `${libres} ${libres === 1 ? 'cama libre' : 'camas libres'}` : 'Completo'}</b><br /><span className="chi" role="status">{libres ? 'Igual en tu web, la app y el cartel.' : 'No te cae nadie de más.'}</span></span>
       <button type="button" className="btn chico" onClick={vender}>{libres ? 'Vender una cama' : 'Liberar camas'}</button>
     </div></div>
   )
@@ -106,26 +106,26 @@ export default function Landing() {
           <div className="lienzo"><img className="fija" src={fija} alt="" loading="lazy" /></div>
 
           <section className="paso portada" data-paso id="inicio"><div className="dicho">
-            <h1><span className="l">Tu alojamiento,</span> <span className="l" style={{ '--i': 1 }}>disponible en</span> <span className="l" style={{ '--i': 2 }}>todos lados.</span></h1>
-            <p>Gestioná habitaciones, camas, servicios y membresías. Publicá la disponibilidad en tiempo real y llevá tu marca a cada pantalla.</p>
+            <h1><span className="l">Tus camas,</span> <span className="l" style={{ '--i': 1 }}>a la vista</span> <span className="l" style={{ '--i': 2 }}>en todos lados.</span></h1>
+            <p>Manejás habitaciones, camas, servicios y membresías desde un solo lugar. Lo que tenés libre se ve al momento en todos lados, y siempre con tu marca.</p>
             <div className="acciones"><Link className="btn" to="/registro">Crear mi hotel</Link><Link className="btn liso" to="/hoteles">Ver hoteles</Link></div>
           </div></section>
 
           <section className="paso" data-paso data-lado="der" id="camas"><div className="dicho">
             <h2>Se reserva la cama, no el cuarto.</h2>
-            <p>Cada huésped elige la suya, con su precio. Probalo.</p>
+            <p>Cada huésped elige la suya, arriba o abajo, con su precio. Dale, probalo.</p>
             <Camas />
           </div></section>
 
           <section className="paso" data-paso data-lado="izq" id="canales"><div className="dicho">
-            <h2>Vendés una. Se descuenta en todos lados.</h2>
-            <p>Tu web, la app y los avisos de publicistas consultan la misma disponibilidad, en el momento.</p>
+            <h2>Vendés una y se descuenta en todos lados.</h2>
+            <p>Tu web, la app y los avisos de las agencias miran la misma disponibilidad, en el momento.</p>
             <Canales />
           </div></section>
 
           <section className="paso" data-paso data-lado="der" id="marca"><div className="dicho">
-            <h2>Cada hotel, su propio estilo.</h2>
-            <p>Elegí una paleta y mirá cómo cambia toda esta página.</p>
+            <h2>Cada hotel con su onda.</h2>
+            <p>Elegí una paleta y mirá cómo cambia toda la página.</p>
             <div className="mando">
               <div className="paletas" role="group" aria-label="Paleta">{PALETAS.map(([a, b, n], i) => <button key={n} type="button" title={n} aria-label={n} aria-pressed={paleta === i} style={{ '--a': a, '--b': b }} onClick={() => { setPaleta(i); avisar({ marca: [a, b] }) }} />)}</div>
               <div className="opciones" role="group" aria-label="Bordes">{BORDES.map((n, i) => <button key={n} type="button" aria-pressed={borde === i} onClick={() => { setBorde(i); avisar({ borde: i }) }}>{n}</button>)}</div>
@@ -134,12 +134,12 @@ export default function Landing() {
         </div>
 
         <section className="hoja" id="funciones"><div className="ancho">
-          <h2>Todo lo que tu hotel necesita.</h2>
+          <h2>Todo lo que hace falta para recibir gente.</h2>
           <div className="mas">{FUNCIONES.map(([t, p]) => <article key={t}><h3>{t}</h3><p>{p}</p></article>)}</div>
         </div></section>
 
         <section className="hoja" id="api"><div className="ancho dos">
-          <div><h2>Una API para publicar tu disponibilidad.</h2><p>Para publicistas y agencias de viaje.</p><ul className="puntos">{API.map((t) => <li key={t}>{t}</li>)}</ul></div>
+          <div><h2>Una API para mostrar lo que tenés libre.</h2><p>Para publicistas y agencias de viaje.</p><ul className="puntos">{API.map((t) => <li key={t}>{t}</li>)}</ul></div>
           <pre className="consola" tabIndex={0} aria-label="Ejemplo de consulta y respuesta"><em>GET</em> /api/h/<u>casa-sur</u>/public/availability/{'\n'}  ?check_in=2027-01-10{'\n'}  &check_out=2027-01-12{'\n'}<em>X-API-Key:</em> hst_••••••••{'\n\n'}{`{
   "nights": 2,
   "results": [
@@ -155,8 +155,8 @@ export default function Landing() {
         </div></section>
 
         <section className="campo"><div className="ancho cierre">
-          <h2><span className="l">Empezá hoy,</span> <span className="l">en minutos.</span></h2>
-          <p>Creá tu hotel, cargá tus habitaciones y publicá tu disponibilidad.</p>
+          <h2><span className="l">Arrancá hoy,</span> <span className="l">al toque.</span></h2>
+          <p>Creás tu hotel, cargás las habitaciones y ya te pueden reservar.</p>
           <div className="acciones"><Link className="btn" to="/registro">Crear mi hotel gratis</Link></div>
         </div></section>
       </main>
